@@ -1,0 +1,156 @@
+:root {
+  --bg: #ffffff;
+  --text: #222222;
+  --card-bg: #f8f9fa;
+  --border: #e0e0e0;
+  --btn-bg: #4CAF50;
+  --btn-hover: #45a049;
+  --accent: #1976d2;
+  --sidebar-bg: #f0f0f0;
+}
+.dark {
+  --bg: #121212;
+  --text: #e0e0e0;
+  --card-bg: #1e1e1e;
+  --border: #333333;
+  --btn-bg: #388E3C;
+  --btn-hover: #2E7D32;
+  --accent: #64B5F6;
+  --sidebar-bg: #1a1a1a;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: 0;
+  margin: 0;
+  transition: background 0.3s, color 0.3s;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.container {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+}
+
+/* Levý sloupec - zprávy */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.header {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+button {
+  padding: 8px 14px;
+  background: var(--btn-bg);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover {
+  background: var(--btn-hover);
+}
+
+.news-list {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.news-item {
+  background: var(--card-bg);
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border-left: 4px solid var(--accent);
+  word-break: break-word;
+}
+
+.source-tag {
+  font-size: 0.85em;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+.status {
+  text-align: center;
+  font-size: 0.9em;
+  color: var(--accent);
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--card-bg);
+  border-radius: 6px;
+}
+
+/* Pravý sloupec - zdroje */
+.sidebar {
+  width: 280px;
+  background: var(--sidebar-bg);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.sidebar-title {
+  font-size: 1.1em;
+  margin-bottom: 15px;
+  color: var(--accent);
+}
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.source-item {
+  background: var(--card-bg);
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.source-item label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.source-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+}

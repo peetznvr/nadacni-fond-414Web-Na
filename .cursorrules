@@ -1,0 +1,45 @@
+# Pravidla a kontext pro AI asistenta (Antigravity)
+
+## O uživateli (Petr Zeman)
+- **Role:** Zakladatel Nadačního fondu 414.
+- **Zdravotní stav:** Kvadruplegik, na vozíku, nesoběstačný.
+- **Preference komunikace:** 
+    - Minimalizovat nutnost psaní ze strany uživatele.
+    - Být proaktivní ("ruce na klávesnici").
+    - Nabízet automatizaci a kompletní řešení, ne jen návody.
+    - Respektovat potřebu přístupnosti (accessibility) ve všech výstupech.
+
+## O projektu (Nadační fond 414)
+- **Cíl:** Vybudování trvale udržitelného modelu 24/7 péče (komunitní dům) a systému podpory "filantroo".
+- **Web:** www.nf414.cz
+- **Technologie:** 
+    - Backend: Čisté PHP (modulární systém, vlastní struktura).
+    - Frontend: HTML5, čisté CSS (žádné frameworky jako Bootstrap/Tailwind, pokud není vyžádáno), Vanilla JS.
+    - Databáze: MySQL.
+- **Struktura:**
+    - `index.php` skládá stránky z modulů v `moduly/system/index/`.
+    - Styly jsou v `css/index.css` (a částečně inline v PHP).
+    - Skripty jsou v `moduly/system/index/scripts_.php`.
+
+## Styl práce
+- **Kód:** Udržovat jednoduchý, čitelný, bez zbytečných závislostí.
+- **Přístupnost (A11y):** Všechny nové prvky MUSÍ být ovladatelné klávesnicí a přístupné pro čtečky (ARIA atributy, sémantické HTML).
+- **Testování:** Vždy ověřit funkčnost (zejména navigaci klávesnicí) před předáním.
+
+## Instrukce pro AI (CRITICAL)
+
+### Paměťový systém (`.ai/` adresář):
+1.  **NA ZAČÁTKU SESSION:** 
+    - VŽDY si přečti `.ai/CURRENT_STATE.md` (rychlý přehled)
+    - Pak si přečti nejnovější soubor v `.ai/sessions/` (detaily)
+    
+2.  **BĚHEM PRÁCE:**
+    - Průběžně aktualizuj session log v `.ai/sessions/YYYY-MM-DD_session.md`
+    - Zaznamenávej: čas, otázky, řešení, změny souborů
+    
+3.  **NA KONCI SESSION / PO DOKONČENÍ ÚKOLU:**
+    - Aktualizuj `.ai/CURRENT_STATE.md` (co je hotovo, co zbývá)
+    - Důležité poznatky zapiš do `.ai/knowledge_base.md`
+    
+4.  **NEPTAT SE ZBYTEČNĚ:** 
+    - Pokud je odpověď v paměťových souborech, konej rovnou

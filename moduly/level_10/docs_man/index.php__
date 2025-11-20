@@ -1,0 +1,415 @@
+<?php
+// === DEBUG: Zapni zobrazování chyb ===
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// === NAČTI CONFIG ===
+$configPath = $_SERVER['DOCUMENT_ROOT'] . '/config/config.php';
+
+if (!file_exists($configPath)) {
+    die('<p style="color:red">❌ Config nenalezen: ' . htmlspecialchars($configPath) . '</p>');
+}
+
+require_once $configPath;
+
+// === AJAX HANDLER ===
+if (isset($_GET['ajax']) && $_GET['ajax'] === '1') {
+    if (!isset($_POST['file']) || !isset($_POST['group']) || !isset($_POST['checked'])) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Chybějící data']);
+        exit;
+    }
+
+    $file = basename($_POST['file']);
+    $group = $_POST['group'];
+    $checked = $_POST['checked'] === 'true';
+
+    if (!in_array($group, ['radni', 'ucetni', 'uzivatel'])) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Neplatná skupina']);
+        exit;
+    }
+
+    // Načti aktuální záznam
+    $stmt = $pdo->prepare("SELECT * FROM documents WHERE filename = ?");
+    $stmt->execute([$file]);
+    $doc = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$doc) {
+        // Vlož nový záznam
+        $groups = $checked ? [$group] : [];
+        $stmt = $pdo->prepare("INSERT INTO documents (filename, groups) VALUES (?, ?)");
+        $stmt->execute([$file, json_encode($groups)]);
+    } else {
+        // Aktualizuj existující
+        $groups = json_decode($doc['groups'], true) ?: [];
+        if ($checked) {
+            if (!in_array($group, $groups)) $groups[] = $group;
+        } else {
+            $groups = array_filter($groups, fn($g) => $g !== $group);
+        }
+        $stmt = $pdo->prepare("UPDATE documents SET groups = ? WHERE filename = ?");
+        $stmt->execute([json_encode(array_values($groups)), $file]);
+    }
+
+    echo json_encode(['success' => true]);
+    exit;
+}
+
+// === ZBYTEK KÓDU – NAČTENÍ DAT ===
+if (!defined('DOCS_MAN_PATH')) {
+    die('<p style="color:red">❌ Konstanta DOCS_MAN_PATH není definována v config.php!</p>');
+}
+
+$docsPath = DOCS_MAN_PATH;
+
+if (!is_dir($docsPath)) {
+    die('<p style="color:red">❌ Složka dokumentů neexistuje: ' . htmlspecialchars($docsPath) . '</p>');
+}
+
+$files = @scandir($docsPath);
+if ($files === false) {
+    die('<p style="color:red">❌ Nelze číst složku: ' . htmlspecialchars($docsPath) . '</p>');
+}
+
+$files = array_filter($files, function($f) use ($docsPath) {
+    return !in_array($f, ['.', '..', 'index.php']) && is_file($docsPath . '/' . $f);
+});
+
+$allowedFiles = array_flip($files);
+
+$stmt = $pdo->prepare("SELECT * FROM documents ORDER BY created_at DESC");
+$stmt->execute();
+$dbDocs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$dbMap = [];
+foreach ($dbDocs as $doc) {
+    $dbMap[$doc['filename']] = $doc;
+}
+
+$unassigned = [];
+foreach ($files as $file) {
+    if (!isset($dbMap[$file])) {
+        $unassigned[] = $file;
+    }
+}
+?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>📄 Admin dokumenty</title>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root { --bg: #1e1e1e; --text: #ffffff; --accent: #4d90fe; --hover: #2a2a2a; --error: #ff5555; --success: #4caf50; }
+        body { font-family: 'Courier New', monospace; background: var(--bg); color: var(--text); padding: 20px; line-height: 1.6; margin: 0; }
+        h2 { color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 5px; margin-top: 0; }
+        .file-list { list-style: none; padding: 0; margin: 0; }
+        .file-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            margin: 6px 0; 
+            padding: 10px; 
+            background: var(--hover); 
+            border-radius: 4px; 
+            transition: background 0.2s;
+        }
+        .file-item:hover { background: #2d2d2d; }
+        .file-name { flex: 1; word-break: break-all; }
+        .file-actions { display: flex; gap: 8px; }
+        .icon { 
+            font-size: 1.1em; 
+            cursor: pointer; 
+            color: var(--accent); 
+            text-decoration: none; 
+            padding: 0 4px;
+        }
+        .icon:hover { color: var(--success); }
+        .group-checkbox { margin: 0 4px; cursor: pointer; }
+        .tooltip { position: relative; display: inline-block; }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 120px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 120%;
+            left: 50%;
+            margin-left: -60px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8em;
+        }
+        .tooltip:hover .tooltiptext { visibility: visible; opacity: 1; }
+        .header-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #252525;
+            border-radius: 4px;
+            margin: 10px 0 0 0;
+            font-weight: bold;
+        }
+        .header-col { flex: 1; text-align: center; }
+        .header-col:first-child { text-align: left; flex: 2; }
+        .feedback { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            padding: 10px 15px; 
+            background: var(--success); 
+            color: white; 
+            border-radius: 4px; 
+            opacity: 0; 
+            transition: opacity 0.3s; 
+            z-index: 1000; 
+        }
+    </style>
+</head>
+<body>
+    <h2>📂 Admin dokumenty</h2>
+
+    <?php if (empty($files)): ?>
+        <p class="error">📭 Žádné soubory k zobrazení.</p>
+    <?php else: ?>
+        <div class="header-row">
+            <div class="header-col">Název souboru</div>
+            <div class="header-col">
+                <span class="tooltip">
+                    <i class="fas fa-users"></i>
+                    <span class="tooltiptext">Pro radu</span>
+                </span>
+            </div>
+            <div class="header-col">
+                <span class="tooltip">
+                    <i class="fas fa-briefcase"></i>
+                    <span class="tooltiptext">Pro účetní</span>
+                </span>
+            </div>
+            <div class="header-col">
+                <span class="tooltip">
+                    <i class="fas fa-user-friends"></i>
+                    <span class="tooltiptext">Pro uživatele</span>
+                </span>
+            </div>
+            <div class="header-col">Akce</div>
+        </div>
+
+        <ul class="file-list">
+            <?php foreach ($files as $file): ?>
+                <li class="file-item">
+                    <span class="file-name"><?= htmlspecialchars($file) ?></span>
+                    <div class="file-actions">
+                        <?php
+                        $doc = $dbMap[$file] ?? null;
+                        $groups = $doc['groups'] ?? [];
+                        ?>
+                        <span class="tooltip">
+                            <input type="checkbox" class="group-checkbox" data-file="<?= htmlspecialchars($file) ?>" data-group="radni" <?= in_array('radni', $groups) ? 'checked' : '' ?>>
+                            <span class="tooltiptext">Pro radu</span>
+                        </span>
+                        <span class="tooltip">
+                            <input type="checkbox" class="group-checkbox" data-file="<?= htmlspecialchars($file) ?>" data-group="ucetni" <?= in_array('ucetni', $groups) ? 'checked' : '' ?>>
+                            <span class="tooltiptext">Pro účetní</span>
+                        </span>
+                        <span class="tooltip">
+                            <input type="checkbox" class="group-checkbox" data-file="<?= htmlspecialchars($file) ?>" data-group="uzivatel" <?= in_array('uzivatel', $groups) ? 'checked' : '' ?>>
+                            <span class="tooltiptext">Pro uživatele</span>
+                        </span>
+
+                        <?php
+                        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                        $path = $docsPath . '/' . $file;
+                        $content = file_get_contents($path);
+                        $isText = mb_check_encoding($content, 'UTF-8') && !preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x80-\xFF]/', $content);
+
+                        if (in_array($ext, ['txt', 'csv', 'log', 'md', 'php']) && $isText) {
+                            echo '<a href="?view=' . urlencode($file) . '" class="icon" title="Zobrazit obsah"><i class="fas fa-book-open"></i></a>';
+                        } else {
+                            echo '<span class="icon" title="Nelze zobrazit" style="color:#777;"><i class="fas fa-book-open"></i></span>';
+                        }
+                        ?>
+                        <a href="?edit=<?= urlencode($file) ?>" class="icon" title="Upravit"><i class="fas fa-edit"></i></a>
+                        <a href="?download=<?= urlencode($file) ?>" class="icon" title="Stáhnout"><i class="fas fa-download"></i></a>
+                    </div>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
+    <?php if (!empty($unassigned)): ?>
+        <h3>⚠️ Nezařazené dokumenty</h3>
+        <div class="header-row">
+            <div class="header-col">Název souboru</div>
+            <div class="header-col">
+                <span class="tooltip">
+                    <i class="fas fa-users"></i>
+                    <span class="tooltiptext">Pro radu</span>
+                </span>
+            </div>
+            <div class="header-col">
+                <span class="tooltip">
+                    <i class="fas fa-briefcase"></i>
+                    <span class="tooltiptext">Pro účetní</span>
+                </span>
+            </div>
+            <div class="header-col">
+                <span class="tooltip">
+                    <i class="fas fa-user-friends"></i>
+                    <span class="tooltiptext">Pro uživatele</span>
+                </span>
+            </div>
+            <div class="header-col">Akce</div>
+        </div>
+
+        <ul class="file-list">
+            <?php foreach ($unassigned as $file): ?>
+                <li class="file-item">
+                    <span class="file-name"><?= htmlspecialchars($file) ?></span>
+                    <div class="file-actions">
+                        <span class="tooltip">
+                            <input type="checkbox" class="group-checkbox" data-file="<?= htmlspecialchars($file) ?>" data-group="radni">
+                            <span class="tooltiptext">Pro radu</span>
+                        </span>
+                        <span class="tooltip">
+                            <input type="checkbox" class="group-checkbox" data-file="<?= htmlspecialchars($file) ?>" data-group="ucetni">
+                            <span class="tooltiptext">Pro účetní</span>
+                        </span>
+                        <span class="tooltip">
+                            <input type="checkbox" class="group-checkbox" data-file="<?= htmlspecialchars($file) ?>" data-group="uzivatel">
+                            <span class="tooltiptext">Pro uživatele</span>
+                        </span>
+
+                        <?php
+                        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                        $path = $docsPath . '/' . $file;
+                        $content = file_get_contents($path);
+                        $isText = mb_check_encoding($content, 'UTF-8') && !preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x80-\xFF]/', $content);
+
+                        if (in_array($ext, ['txt', 'csv', 'log', 'md', 'php']) && $isText) {
+                            echo '<a href="?view=' . urlencode($file) . '" class="icon" title="Zobrazit obsah"><i class="fas fa-book-open"></i></a>';
+                        } else {
+                            echo '<span class="icon" title="Nelze zobrazit" style="color:#777;"><i class="fas fa-book-open"></i></span>';
+                        }
+                        ?>
+                        <a href="?edit=<?= urlencode($file) ?>" class="icon" title="Upravit"><i class="fas fa-edit"></i></a>
+                        <a href="?download=<?= urlencode($file) ?>" class="icon" title="Stáhnout"><i class="fas fa-download"></i></a>
+                    </div>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
+    <div id="feedback" class="feedback">✅ Uloženo!</div>
+
+    <?php
+    // === ZOBRAZENÍ / EDITACE / STAŽENÍ – stejné jako dříve ===
+    if (isset($_GET['view'])) {
+        $file = basename($_GET['view']);
+        if (!isset($allowedFiles[$file])) die('<p class="error">❌ Nepovolený soubor.</p>');
+        $path = $docsPath . '/' . $file;
+        if (!file_exists($path) || !is_file($path)) die('<p class="error">❌ Soubor neexistuje.</p>');
+
+        $content = file_get_contents($path);
+        $isText = mb_check_encoding($content, 'UTF-8') && !preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x80-\xFF]/', $content);
+        if (!$isText) die('<p class="error">❌ Tento typ souboru nelze zobrazit (binární).</p>');
+
+        echo '<h3>📄 Náhled: ' . htmlspecialchars($file) . '</h3>';
+        echo '<pre style="background: #2a2a2a; padding: 15px; border-radius: 4px; overflow-x: auto; font-family: \'Courier New\', monospace; color: #ffffff;">' . htmlspecialchars($content) . '</pre>';
+        echo '<a href="?" style="display: block; margin-top: 10px; color: var(--accent);">← Zpět</a>';
+        exit;
+    }
+
+    if (isset($_GET['edit'])) {
+        // ... (stejný kód jako dříve – pro úplnost ho nechám, ale můžeš ho ponechat)
+        $file = basename($_GET['edit']);
+        if (!isset($allowedFiles[$file])) die('<p class="error">❌ Nepovolený soubor.</p>');
+        $doc = $dbMap[$file] ?? null;
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save'])) {
+            $title = trim($_POST['title'] ?? '');
+            $groups = $_POST['groups'] ?? [];
+            if (!$doc) {
+                $stmt = $pdo->prepare("INSERT INTO documents (filename, title, groups) VALUES (?, ?, ?)");
+                $stmt->execute([$file, $title, json_encode($groups)]);
+            } else {
+                $stmt = $pdo->prepare("UPDATE documents SET title = ?, groups = ? WHERE filename = ?");
+                $stmt->execute([$title, json_encode($groups), $file]);
+            }
+            echo '<p class="error" style="color:green">✅ Uloženo!</p>';
+        }
+
+        ?>
+        <h3>✏️ Upravit: <?= htmlspecialchars($file) ?></h3>
+        <form method="POST">
+            <div class="form-group">
+                <label>Název:</label><br>
+                <input type="text" name="title" value="<?= htmlspecialchars($doc['title'] ?? '') ?>" style="width:100%; padding:5px;">
+            </div>
+            <div class="form-group">
+                <label>Skupiny:</label><br>
+                <label><input type="checkbox" name="groups[]" value="radni" <?= in_array('radni', $doc['groups'] ?? []) ? 'checked' : '' ?>> Pro radu</label><br>
+                <label><input type="checkbox" name="groups[]" value="ucetni" <?= in_array('ucetni', $doc['groups'] ?? []) ? 'checked' : '' ?>> Pro účetní</label><br>
+                <label><input type="checkbox" name="groups[]" value="uzivatel" <?= in_array('uzivatel', $doc['groups'] ?? []) ? 'checked' : '' ?>> Pro uživatele</label><br>
+            </div>
+            <button type="submit" name="save">💾 Uložit</button>
+            <a href="?" style="margin-left:10px;">← Zpět</a>
+        </form>
+        <?php
+        exit;
+    }
+
+    if (isset($_GET['download'])) {
+        $file = basename($_GET['download']);
+        if (!isset($allowedFiles[$file])) die('<p class="error">❌ Nepovolený soubor.</p>');
+        $path = $docsPath . '/' . $file;
+        if (!file_exists($path) || !is_file($path)) die('<p class="error">❌ Soubor neexistuje.</p>');
+
+        if (ob_get_length()) ob_clean();
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . rawurlencode($file) . '"');
+        header('Content-Length: ' . filesize($path));
+        readfile($path);
+        exit;
+    }
+    ?>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxes = document.querySelectorAll('.group-checkbox');
+            const feedback = document.getElementById('feedback');
+
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', function() {
+                    const file = this.dataset.file;
+                    const group = this.dataset.group;
+                    const checked = this.checked;
+
+                    fetch('?ajax=1', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ file, group, checked })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            feedback.style.opacity = '1';
+                            setTimeout(() => feedback.style.opacity = '0', 2000);
+                        }
+                    })
+                    .catch(err => {
+                        console.error('Chyba:', err);
+                        alert('❌ Chyba při ukládání!');
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

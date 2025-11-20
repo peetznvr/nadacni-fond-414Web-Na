@@ -1,0 +1,60 @@
+<?php
+// Cesta ke složce, kde je tento soubor: /moduly/admin_docs/
+$docsPath = __DIR__;
+
+$files = array_filter(scandir($docsPath), function($f) use ($docsPath) {
+    // Vyloučí ., .. a samotný skript docs_admin.php
+    return !in_array($f, ['.', '..', 'docs_admin.php']) && is_file($docsPath . '/' . $f);
+});
+
+$allowedFiles = array_flip($files);
+
+?><!DOCTYPE html>
+<html>
+<head>
+    <title>📄 Admin dokumenty</title>
+    <meta charset="utf-8">
+    <style>
+        :root { --bg: #1e1e1e; --text: #ffffff; --accent: #4d90fe; --hover: #2a2a2a; --error: #ff5555; }
+        body { font-family: 'Courier New', monospace; background: var(--bg); color: var(--text); padding: 20px; line-height: 1.6; margin: 0; }
+        h2 { color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 5px; margin-top: 0; }
+        .file-list { list-style: none; padding: 0; margin: 0; }
+        .file-item { margin: 6px 0; padding: 10px; background: var(--hover); border-radius: 4px; }
+        .file-item:hover { background: #2d2d2d; }
+        a { color: var(--accent); text-decoration: none; font-weight: bold; font-size: 0.95em; }
+        a:hover { text-decoration: underline; }
+        .error { color: var(--error); background: rgba(255,85,85,0.1); padding: 8px; border-radius: 4px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h2>📂 Admin dokumenty</h2>
+
+    <?php if (empty($files)): ?>
+        <p class="error">📭 Žádné soubory k zobrazení.</p>
+    <?php else: ?>
+        <ul class="file-list">
+            <?php foreach ($files as $file): ?>
+                <li class="file-item"><a href="?download=<?= urlencode($file) ?>"><?= htmlspecialchars($file) ?></a></li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
+    <?php
+    if (isset($_GET['download'])) {
+        $file = basename($_GET['download']);
+        if (!isset($allowedFiles[$file])) {
+            die('<p class="error">❌ Nepovolený soubor.</p>');
+        }
+        $path = $docsPath . '/' . $file;
+        if (!file_exists($path) || !is_file($path)) {
+            die('<p class="error">❌ Soubor neexistuje.</p>');
+        }
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . rawurlencode($file) . '"');
+        header('Content-Length: ' . filesize($path));
+        readfile($path);
+        exit;
+    }
+    ?>
+</body>
+</html>

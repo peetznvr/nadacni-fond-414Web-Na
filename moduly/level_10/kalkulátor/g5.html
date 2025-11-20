@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>NF 414 – Dynamická Prognóza a Maximální Růst</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Přebíráme styl z g2_.html */
+        :root {
+            --color-bg: #282828;
+            --color-text: #ffebcd; /* Krémová */
+            --color-border: #daa520; /* Zlatá */
+            --color-input-bg: #3a3a3a;
+            --color-hover-bg: #444444;
+            --color-header-bg: #1c1c1c;
+            --color-separator: #555555;
+            --color-positive: #4caf50; /* Zelená */
+            --color-negative: #ff6347; /* Oranžovo-červená */
+            --color-warning: #fbbf24; /* Žlutá */
+            --color-primary: #daa520; /* Zlatá pro hlavní akcenty */
+            --color-link: #87ceeb; /* Světle modrá pro linky/tlačítka */
+            --color-shadow: 0 0 8px rgba(218, 165, 32, 0.5);
+        }
+        .light-mode {
+            --color-bg: #ffffff;
+            --color-text: #333333;
+            --color-border: #1f2937;
+            --color-input-bg: #f3f4f6;
+            --color-hover-bg: #e5e7eb;
+            --color-header-bg: #f9fafb;
+            --color-separator: #d1d5db;
+            --color-positive: #10b981;
+            --color-negative: #ef4444;
+            --color-warning: #f59e0b;
+            --color-primary: #1f2937;
+            --color-link: #1d4ed8;
+            --color-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .container {
+            max-width: 1400px;
+        }
+        .card {
+            background-color: var(--color-header-bg);
+            border: 1px solid var(--color-border);
+            box-shadow: var(--color-shadow);
+        }
+        .input-item label {
+            color: var(--color-text);
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+        .input-item input, .input-item select {
+            background-color: var(--color-input-bg);
+            color: var(--color-text);
+            border: 1px solid var(--color-separator);
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            width: 100%;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .input-item input:focus, .input-item select:focus {
+            border-color: var(--color-primary);
+            outline: none;
+        }
+        .summary-box {
+            border-left: 3px solid var(--color-primary);
+        }
+        .positive-value {
+            color: var(--color-positive);
+            font-weight: 600;
+        }
+        .negative-value {
+            color: var(--color-negative);
+            font-weight: 600;
+        }
+        .warning-value {
+            color: var(--color-warning);
+            font-weight: 600;
+        }
+        h1, h2, h3 {
+            color: var(--color-text);
+        }
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            background-color: var(--color-header-bg);
+            z-index: 10;
+        }
+        th, td {
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid var(--color-separator);
+        }
+        thead th {
+            border-bottom: 2px solid var(--color-primary);
+        }
+        .number-display-detail {
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .result-cell {
+            padding: 0.75rem 1rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="container mx-auto">
+        <h1 class="text-3xl font-bold mb-6 text-center">NF 414: Dynamická Prognóza a Maximální Růst</h1>
+        
+        <!-- Formulář a Vstupní Parametry -->
+        <div class="card p-6 rounded-xl mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-center">Vstupní Parametry Prognózy</h2>
+            <form id="prognosisForm">
+                
+                <!-- Nemovitosti a Hypotéka -->
+                <h3 class="text-lg warning-value mt-4">Nemovitosti a Hypotéka (Start: 11 Vlastních Bytů, 0 Dluh)</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="input-item">
+                        <label>Cena bytu (Kč):</label>
+                        <input type="number" id="byt_cena" value="3500000" min="1000000" required>
+                    </div>
+                    <div class="input-item">
+                        <label>Měsíční nájem (Kč/byt):</label>
+                        <input type="number" id="najem_start" value="12000" min="1000" required>
+                    </div>
+                    <div class="input-item">
+                        <label>Splatnost hypotéky (roky):</label>
+                        <input type="number" id="splatnost_hypoteky_roky" value="30" min="1" required>
+                    </div>
+                    <div class="input-item">
+                        <label>Úrok hypotéky (%):</label>
+                        <input type="number" id="urok" value="6" step="0.1" required>
+                    </div>
+                    <div class="input-item">
+                        <label>Provozní náklady (% z nájmu):</label>
+                        <input type="number" id="provozni_naklady_perc" value="20" min="0" max="100" required>
+                    </div>
+                    <div class="input-item">
+                        <label>Náklady na péči (Kč/rok) (Fixní náklad pro Daň):</label> 
+                        <input type="number" id="nklady_pece_rok_alt" name="nklady_pece_rok_alt" value="1271070" required>
+                    </div>
+                </div>
+
+                <!-- Dynamika Akvizice (pro agresivní strategii C2, C5) - NOVÁ SEKCE -->
+                <h3 class="text-lg warning-value mt-4">Strategie Akvizice: Maximalizace Dluhu vs. Kladné Cash Flow</h3>
+                 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+                     <div class="input-item">
+                        <label>C9: Strategie nákupu:</label> 
+                        <select id="strategieNakupu" name="strategieNakupu">
+                            <option value="konzervativni">Konzervativní (Pasivní držení)</option>
+                            <option value="agresivni">Agresivní (Max. dluh, udržitelný CF)</option>
+                            <option value="agresivni_start">Agresivní (Start: 50 Bytů, LTV 90%)</option>
+                        </select>
+                    </div>
+                    <div class="input-item">
+                        <label>Cílové LTV pro Nákup (Max %):</label> 
+                        <input type="number" id="maxLtvNakup" name="maxLtvNakup" value="90" min="0" max="100" required>
+                        <p class="text-xs text-gray-400">Portfolio nesmí překročit toto LTV.</p>
+                    </div>
+                    <div class="input-item">
+                        <label>LTV pro Nový Nákup (Použité %):</label> 
+                        <input type="number" id="ltvNovyNakup" name="ltvNovyNakup" value="90" min="0" max="100" required>
+                         <p class="text-xs text-gray-400">% ceny nového bytu financované dluhem.</p>
+                    </div>
+                </div>
+
+                <!-- Rodinné finance a Růst -->
+                <h3 class="text-lg warning-value mt-4" id="sectionPrijmy">Rodinné finance a Růst</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="input-item">
+                        <label>Inflace/Růst nájemného (%):</label>
+                        <input type="number" id="inflace" value="7" step="0.1" required>
+                    </div>
+                    <div class="input-item">
+                        <label>Daň z nájmu (%):</label>
+                        <input type="number" id="dan_z_najmu" value="15" min="0" max="100" required>
+                    </div>
+                    <div class="input-item">
+                        <label>Rezerva (měsíce nájmu):</label>
+                        <input type="number" id="rezerva_mesice" value="6" min="0" required>
+                    </div>
+                </div>
+
+                <!-- Příjmy (Pouze informativní, rostou s inflací) -->
+                <h4 class="text-md warning-value mt-4" id="sectionPrijmy">Příjmy (Kč/měs.)</h4>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="input-item">
+                        <label>Příjem Sestra:</label>
+                        <input type="number" id="prijem_sestra" value="27000" min="0">
+                    </div>
+                    <div class="input-item">
+                        <label>Příjem Já:</label>
+                        <input type="number" id="prijem_ja" value="27000" min="0">
+                    </div>
+                    <div class="input-item">
+                        <label>Příjem Maminka (Důchod/Invalidita):</label>
+                        <input type="number" id="prijem_maminka" value="12000" min="0">
+                    </div>
+                    <div class="input-item">
+                        <label>Příjem Bezmocnost celkem:</label>
+                        <input type="number" id="prijem_bezmocnost_celkem" value="10000" min="0">
+                    </div>
+                </div>
+
+                <!-- Náklady (Pouze informativní, rostou s inflací) -->
+                <h4 class="text-md warning-value mt-4" id="sectionNaklady">Náklady (Kč/měs.)</h4>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="input-item">
+                        <label>Asistent/ka:</label>
+                        <input type="number" id="naklady_asistent" value="50000" min="0">
+                    </div>
+                    <div class="input-item">
+                        <label>Hospodyně:</label>
+                        <input type="number" id="naklady_hospodyně" value="15000" min="0">
+                    </div>
+                    <div class="input-item">
+                        <label>Strava:</label>
+                        <input type="number" id="naklady_strava" value="18000" min="0">
+                    </div>
+                </div>
+
+                <!-- Přepínače -->
+                <h3 class="text-lg warning-value mt-4">Přepínače Zobrazení</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="input-item flex items-center">
+                        <input type="checkbox" id="toggleDetailTable" name="toggleDetailTable" class="w-4 h-4 mr-2" checked>
+                        <label for="toggleDetailTable" class="m-0">C6: Zobrazit detailní tabulku</label>
+                    </div>
+                    <div class="input-item flex items-center">
+                        <input type="checkbox" id="nezapocitatPrijmy" name="nezapocitatPrijmy" class="w-4 h-4 mr-2">
+                        <label for="nezapocitatPrijmy" class="m-0">C7: Nezapočítat Příjmy</label>
+                    </div>
+                    <div class="input-item flex items-center">
+                        <input type="checkbox" id="nezapocitatNaklady" name="nezapocitatNaklady" class="w-4 h-4 mr-2">
+                        <label for="nezapocitatNaklady" class="m-0">C7: Nezapočítat Náklady</label>
+                    </div>
+                    <div class="input-item flex items-center">
+                        <input type="checkbox" id="toggleDarkMode" name="toggleDarkMode" class="w-4 h-4 mr-2" checked>
+                        <label for="toggleDarkMode" class="m-0">C8: Přepnout na Light Mode</label>
+                    </div>
+                </div>
+                
+            </form>
+        </div>
+
+        <!-- Souhrnné Informace -->
+        <div class="card p-6 rounded-xl mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-center">Souhrn Modelu</h2>
+            <p class="text-center mb-4 text-sm" id="model-summary">Model simuluje ...</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div class="summary-box p-3 rounded">
+                    <p class="text-sm">Celkem Bytů (Rok 0)</p>
+                    <p class="text-lg font-bold warning-value" id="res-celkem-bytu">11 ks</p>
+                </div>
+                <div class="summary-box p-3 rounded">
+                    <p class="text-sm">Hodnota Portfolia (Rok 0)</p>
+                    <p class="text-lg font-bold warning-value" id="res-hodnota-rok0">0 Kč</p>
+                </div>
+                <div class="summary-box p-3 rounded">
+                    <p class="text-sm">Celkový Dluh (Rok 0)</p>
+                    <p class="text-lg font-bold negative-value" id="res-dluh-pocatecni">0 Kč</p>
+                </div>
+                 <div class="summary-box p-3 rounded">
+                    <p class="text-sm">Měsíční splátka Hypotéky (Rok 0)</p>
+                    <p class="text-lg font-bold negative-value" id="res-splatka-mesicne">0 Kč/měs.</p>
+                </div>
+                <div class="summary-box p-3 rounded">
+                    <p class="text-sm">Rodinný Příjem (Rok 0)</p>
+                    <p class="text-lg font-bold positive-value" id="res-rodinny-prijem-mesicne">0 Kč/měs.</p>
+                </div>
+                <div class="summary-box p-3 rounded">
+                    <p class="text-sm">Náklady Rodiny (Fixní/Ročně)</p>
+                    <p class="text-lg font-bold negative-value" id="res-naklady-fix-rocne">0 Kč</p>
+                </div>
+                <div class="summary-box p-3 rounded">
+                    <p class="text-sm">Doporučená Rezerva ( <span id="res-rezerva-mesice">0</span> měs. nájmu)</p>
+                    <p class="text-lg font-bold warning-value" id="res-rezerva-potrebna">0 Kč</p>
+                </div>
+                 <div class="summary-box p-3 rounded">
+                    <p class="text-sm">Bonita Status</p>
+                    <p class="text-lg font-bold warning-value" id="rodinnaBonitaStatus"></p>
+                </div>
+            </div>
+             <!-- NOVÝ VÝSLEDEK -->
+             <div class="mt-6 pt-4 border-t border-gray-500/50 text-center">
+                 <p class="text-lg font-bold warning-value">Celkový počet dynamicky nakoupených bytů (po 20 letech): <span id="res-bytu-nakoupeno">0</span> ks</p>
+             </div>
+        </div>
+        
+        <!-- Hlavní Výsledky -->
+        <div class="card p-6 rounded-xl mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-center">Výsledky Prognózy</h2>
+            
+            <div class="table-responsive">
+                <table class="w-full text-sm text-center">
+                    <thead>
+                        <tr class="text-center">
+                            <th class="text-left">Klíčový Ukazatel</th>
+                            <th id="prognoza-rok-title">Po 1. Roce</th>
+                            <th id="bonita-rok-title">Po 20. Letech</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- PORTFOLIO / MAJETEK -->
+                        <tr class="text-center">
+                            <td class="text-left result-cell warning-value">Hodnota Portfolia</td>
+                            <td class="result-cell" id="rok1-hodnota">0 Kč</td>
+                            <td class="result-cell" id="rok20-hodnota">0 Kč</td>
+                        </tr>
+                         <tr class="text-center">
+                            <td class="text-left result-cell warning-value">Čistá Hodnota (Equity)</td>
+                            <td class="result-cell positive-value" id="rok1-equity">0 Kč</td>
+                            <td class="result-cell positive-value" id="rok20-equity">0 Kč</td>
+                        </tr>
+                        <tr class="text-center">
+                            <td class="text-left result-cell warning-value">Dluh (Hypotéky)</td>
+                            <td class="result-cell negative-value" id="rok1-dluh">0 Kč</td>
+                            <td class="result-cell negative-value" id="rok20-dluh">0 Kč</td>
+                        </tr>
+                        <tr class="text-center">
+                            <td class="text-left result-cell warning-value">LTV (%)</td>
+                            <td class="result-cell" id="rok1-ltv">0 %</td>
+                            <td class="result-cell" id="rok20-ltv">0 %</td>
+                        </tr>
+                        
+                        <!-- CASH FLOW A DAŇ -->
+                        <tr class="text-center">
+                            <td class="text-left result-cell warning-value">Portfolio Cash Flow (Po splátce, Ročně)</td>
+                            <td class="result-cell" id="rok1-cf">0 Kč</td>
+                            <td class="result-cell" id="rok20-cf">0 Kč</td>
+                        </tr>
+                        <tr class="text-center">
+                            <td class="text-left result-cell warning-value">Placená Daň z Nájemného (Ročně)</td>
+                            <td class="result-cell negative-value" id="rok1-dan">0 Kč</td>
+                            <td class="result-cell negative-value" id="rok20-dan">0 Kč</td>
+                        </tr>
+
+                        <!-- RODINNÁ BONITA -->
+                         <tr class="text-center bg-gray-700/50 light-mode:bg-gray-100">
+                            <td class="text-left result-cell warning-value">Rodinné Příjmy (Měsíčně)</td>
+                            <td class="result-cell positive-value" id="bonita-prijmy-rok1">0 Kč/měs.</td>
+                            <td class="result-cell positive-value" id="bonita-prijmy-rok20">0 Kč/měs.</td>
+                        </tr>
+                        <tr class="text-center bg-gray-700/50 light-mode:bg-gray-100">
+                            <td class="text-left result-cell warning-value">DTI (Dluh/Příjem, %)</td>
+                            <td class="result-cell" id="bonita-dti-rok1">0 %</td>
+                            <td class="result-cell" id="bonita-dti-rok20">0 %</td>
+                        </tr>
+                        <tr class="text-center bg-gray-700/50 light-mode:bg-gray-100">
+                            <td class="text-left result-cell warning-value">Rodinný Cash Flow (Včetně Portfolia, Ročně)</td>
+                            <td class="result-cell" id="bonita-cf-rok1">0 Kč</td>
+                            <td class="result-cell" id="bonita-cf-rok20">0 Kč</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Detailní Tabulka -->
+        <div id="detailni-tabulka-container" class="card p-6 rounded-xl mb-8 hidden">
+            <h2 class="text-2xl font-semibold mb-4 text-center">Detailní Roční Prognóza</h2>
+            <!-- Tabulka bude generována JavaScriptem -->
+        </div>
+
+    </div>
+
+    <script>
+        // === KONSTANTY ===
+        // Nastavení počtu prognostických let
+        const PROGNOSTICKE_ROKY = 20;
+        // Počáteční stav: 11 vlastní bytů (10 pronajímaných + 1 vlastní)
+        const POCET_VLASTNICH_BYTU_START = 11; 
+
+        // === POMOCNÉ FUNKCE (Formátování, Výpočty) ===
+        
+        /**
+         * Vypočítá měsíční splátku hypotéky (Principal, Interest, Monthly Payment).
+         * @param {number} rate - Roční úroková sazba (např. 0.045)
+         * @param {number} periods - Celkový počet splátkových období (měsíců)
+         * @param {number} principal - Jistina (půjčená částka)
+         * @returns {number} Měsíční splátka
+         */
+        function pmt(rate, periods, principal) {
+            const monthlyRate = rate / 12;
+            if (monthlyRate === 0 || periods === 0) {
+                return 0;
+            }
+            const powFactor = Math.pow(1 + monthlyRate, periods);
+            // Ošetření pro nulu ve jmenovateli
+            if (powFactor === 1) {
+                return principal / periods;
+            }
+            return principal * (monthlyRate * powFactor) / (powFactor - 1);
+        }
+        
+        /**
+         * Formátuje číslo do čitelného formátu (Kč)
+         * POZNÁMKA PRO ÚPRAVY: Tato funkce je používána pro SOUHRNNÉ výsledky, kde jednotky zůstávají.
+         * Pro detailní tabulku se používá zjednodušené formátování bez jednotek (tis. Kč / Mio. Kč / % - jen v záhlaví).
+         * @param {number} number - Číslo k formátování
+         * @param {number} decimals - Počet desetinných míst
+         * @param {string} suffix - Jednotka (Kč, ks, % apod.)
+         * @returns {string} Formátovaný řetězec
+         */
+        function formatNum(number, decimals = 0, suffix = ' Kč') {
+            if (typeof number !== 'number' || isNaN(number)) {
+                return `N/A${suffix}`;
+            }
+            return new Intl.NumberFormat('cs-CZ', { 
+                minimumFractionDigits: decimals, 
+                maximumFractionDigits: decimals 
+            }).format(Math.round(number)) + suffix;
+        }
+
+        /**
+         * Formátuje číslo v milionech (Mio.)
+         * POZNÁMKA PRO ÚPRAVY: Tato funkce je klíčová pro detailní tabulku a vrací číslo bez textové jednotky 'Mio. Kč'.
+         * @param {number} number - Číslo k formátování
+         * @returns {string} Formátovaný řetězec v Mio.
+         */
+        function formatMillions(number) {
+            if (typeof number !== 'number' || isNaN(number)) {
+                return 'N/A';
+            }
+            const millions = number / 1000000;
+            return new Intl.NumberFormat('cs-CZ', { 
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2 
+            }).format(millions); // Změněno: Odebrána jednotka ' Mio. Kč'
+        }
+
+        /**
+         * Formátuje číslo v tisících (tis.)
+         * POZNÁMKA PRO ÚPRAVY: Tato funkce je klíčová pro detailní tabulku a vrací číslo bez textové jednotky 'tis. Kč'.
+         * @param {number} number - Číslo k formátování
+         * @returns {string} Formátovaný řetězec v tis.
+         */
+        function formatThousands(number) {
+            if (typeof number !== 'number' || isNaN(number)) {
+                return 'N/A';
+            }
+            const thousands = number / 1000;
+            return new Intl.NumberFormat('cs-CZ', { 
+                minimumFractionDigits: 0, 
+                maximumFractionDigits: 0 
+            }).format(thousands); // Změněno: Odebrána jednotka ' tis. Kč'
+        }
+        
+        /**
+         * Hlavní simulační funkce, která provádí výpočty pro každý rok.
+         */
+        function runSimulation() {
+            // 1. Získání vstupních parametrů
+            const params = {};
+            const formElements = document.getElementById('prognosisForm').elements;
+            for (let i = 0; i < formElements.length; i++) {
+                const el = formElements[i];
+                const key = el.id || el.name;
+
+                if (key) {
+                    if (el.type === 'checkbox') {
+                         params[key] = el.checked;
+                    } else if (el.type === 'number') {
+                         params[key] = el.value === "" ? 0 : parseFloat(el.value);
+                    } else if (el.tagName === 'SELECT') {
+                         params[key] = el.value;
+                    }
+                }
+            }
+            
+            // --- LOGIKA PRO NASTAVENÍ (C7, C8) ---
+            document.body.classList.toggle('light-mode', !params.toggleDarkMode);
+            const prijmyZapocitat = !params.nezapocitatPrijmy;
+            const nakladyZapocitat = !params.nezapocitatNaklady;
+
+            // --- VÝPOČET RODINNÉHO ROZPOČTU (START) ---
+            const rodinnePrijmyMesicneStart = prijmyZapocitat ? 
+                (params.prijem_sestra || 0) + (params.prijem_ja || 0) + (params.prijem_maminka || 0) + (params.prijem_bezmocnost_celkem || 0) : 0;
+
+            const mesicniNakladyFixniStart = nakladyZapocitat ? 
+                (params.naklady_asistent || 0) + (params.naklady_hospodyně || 0) + (params.naklady_strava || 0) : 0;
+            
+            const nkladyFixRodinaRokStart = mesicniNakladyFixniStart * 12; 
+
+            // --- PŘÍPRAVA DYNAMICKÉHO MODELU ---
+            const inflaceKoef = 1 + (params.inflace / 100);
+            const urokyRocne = params.urok / 100;
+            const splatnostMesice = params.splatnost_hypoteky_roky * 12;
+            const hodnotaBytuStart = params.byt_cena;
+            const najemStart = params.najem_start;
+            const danZNajmuPerc = params.dan_z_najmu / 100;
+            const nkladyPeceRokAlt = params.nklady_pece_rok_alt; // Fixní náklady pro daň dle index.php (ročně)
+            
+            const ltvNovyNakupPerc = params.ltvNovyNakup / 100;
+            const maxLtvNakupPerc = params.maxLtvNakup / 100;
+
+            // Počáteční stav
+            let dluhPocatecni = 0;
+            let celkovaSplatkaMesicne = 0;
+            let currentPocetBytu = POCET_VLASTNICH_BYTU_START;
+            
+            // Počet bytů, které jsou předmětem odpisů (ty, které byly koupeny/vloženy)
+            let pocetBytuProOdpisy = POCET_VLASTNICH_BYTU_START; 
+            let pocetNakoupenychBytuCelkem = 0;
+
+            // POZNÁMKA PRO ÚPRAVY: Zde je logika pro Agresivní start, pokud se použije tato strategie.
+            if (params.strategieNakupu === 'agresivni_start') {
+                const AGRESIVNI_START_BYTU = 50; 
+                const AGRESIVNI_START_LTV = 0.90; 
+
+                // V tomto případě se k 11 základním bytům přičte 50 s dluhem.
+                currentPocetBytu = POCET_VLASTNICH_BYTU_START + AGRESIVNI_START_BYTU;
+                pocetBytuProOdpisy = POCET_VLASTNICH_BYTU_START + AGRESIVNI_START_BYTU;
+                pocetNakoupenychBytuCelkem = AGRESIVNI_START_BYTU;
+                
+                dluhPocatecni = AGRESIVNI_START_BYTU * hodnotaBytuStart * AGRESIVNI_START_LTV;
+                
+                const splatkaNaByt = pmt(urokyRocne, splatnostMesice, hodnotaBytuStart * AGRESIVNI_START_LTV);
+                celkovaSplatkaMesicne = splatkaNaByt * AGRESIVNI_START_BYTU;
+            } 
+            
+            // Základní údaje pro Summary (vždy z aktuálně zvoleného modelu)
+            const hodnotaPortfoliaRok0 = currentPocetBytu * hodnotaBytuStart;
+            // Pronajaté byty jsou vždy CELKEM BYTY - 1 (vlastní bydlení)
+            const pocetPronajatychBytuStart = currentPocetBytu - 1; 
+            const mesicniNajemCelkemStart = pocetPronajatychBytuStart * najemStart; 
+            const rezervaPotrebna = mesicniNajemCelkemStart * (params.rezerva_mesice || 0);
+            
+            // --- HLAVNÍ SIMULAČNÍ SMYČKA ---
+            const simulacniData = [];
+            let zbyvajiciDluh = dluhPocatecni;
+            let currentSplatkaMesicne = celkovaSplatkaMesicne;
+
+            for (let n = 1; n <= PROGNOSTICKE_ROKY; n++) {
+                const inflaceFaktor = Math.pow(inflaceKoef, n);
+                
+                // --- KROK 1: PŘÍPRAVA AKTUÁLNÍ HODNOTY A DLHŮ ---
+                const hodnotaBytuAktualni = hodnotaBytuStart * inflaceFaktor;
+                let hodnotaPortfolia = currentPocetBytu * hodnotaBytuAktualni;
+                
+                let dluhNaZacatkuRoku = zbyvajiciDluh;
+                
+                // --- KROK 2: DYNAMICKÝ NÁKUP (AGRESIVNÍ STRATEGIE) ---
+                let bytuNakoupenoVTmtoRoku = 0;
+                
+                if (params.strategieNakupu === 'agresivni' || params.strategieNakupu === 'agresivni_start') {
+                    
+                    const ltvRok = hodnotaPortfolia > 0 ? (dluhNaZacatkuRoku / hodnotaPortfolia) : 0;
+                    
+                    // Cena jednoho bytu pro nákup
+                    const cenaNovehoBytu = hodnotaBytuAktualni; 
+                    const novaHypoteka = cenaNovehoBytu * ltvNovyNakupPerc;
+                    const splatkaNoveHypotekyMesicne = pmt(urokyRocne, splatnostMesice, novaHypoteka);
+                    
+                    // Odhad příjmů a CF pro posouzení nákupu
+                    const minulyRokData = simulacniData[n - 2]; 
+                    const rodinnePrijmyMesicneMinuly = minulyRokData ? minulyRokData.prijmy_mesicne : rodinnePrijmyMesicneStart; 
+                    
+                    // POZNÁMKA PRO ÚPRAVY: Logika pro výpočet Ročního Rodinného CF pro testování nového nákupu.
+                    // Je třeba zajistit, aby tato logika správně zohledňovala aktuální počet bytů a dluh
+                    // a zda se pro daný rok již amortizovalo.
+                    
+                    // Pro Rok 1 musíme spočítat CF portfolia ručně (protože simulacniData[0] neexistuje)
+                    // Hrubý nájem pro aktuální počet bytů (i pro rok 1)
+                    const pocetPronajatychPredNakupem = currentPocetBytu - 1;
+                    const najemRocniHrubyPredNakupem = pocetPronajatychPredNakupem * (najemStart * 12) * inflaceFaktor;
+                    const opexRocnePredNakupem = najemRocniHrubyPredNakupem * (params.provozni_naklady_perc / 100);
+                    const odpisRocnePredNakupem = (hodnotaBytuStart / 30) * pocetBytuProOdpisy;
+                    const nkladyPeceRokPredNakupem = nkladyPeceRokAlt * inflaceFaktor;
+                    const zakladDanePredNakupem = Math.max(0, najemRocniHrubyPredNakupem - odpisRocnePredNakupem - nkladyPeceRokPredNakupem - opexRocnePredNakupem);
+                    const danRocnePredNakupem = zakladDanePredNakupem * danZNajmuPerc;
+                    const najemCistyRokPredNakupem = najemRocniHrubyPredNakupem - opexRocnePredNakupem - danRocnePredNakupem;
+                    const splatkaRocneCelkemPredNakupem = currentSplatkaMesicne * 12;
+                    const cashflowPortfolioRokPredNakupem = najemCistyRokPredNakupem - splatkaRocneCelkemPredNakupem;
+                    
+                    const rodinnePrijmyRocneAktualni = rodinnePrijmyMesicneMinuly * 12;
+                    const rodinneNakladyRocneAktualni = (mesicniNakladyFixniStart * 12) * inflaceFaktor;
+                    
+                    // Rodinný CF před nákupem (včetně portfolia)
+                    const rodinnyCFBezNakupu = rodinnePrijmyRocneAktualni - rodinneNakladyRocneAktualni + cashflowPortfolioRokPredNakupem;
+                    
+                    // Rodinný CF po novém nákupu (pokud se odečte nová splátka)
+                    const novaSplatkaRocne = splatkaNoveHypotekyMesicne * 12;
+                    const rodinnyCFPoNakupu = rodinnyCFBezNakupu - novaSplatkaRocne;
+
+                    // Podmínky pro nákup (1 byt/rok)
+                    const ltvPodminka = ltvRok < maxLtvNakupPerc;
+                    
+                    // Finanční Podmínka: Rodinný CF po započtení nové hypotéky musí být kladný
+                    const financniPodminka = rodinnyCFPoNakupu > 0;
+                    
+                    if (ltvPodminka && financniPodminka) {
+                        bytuNakoupenoVTmtoRoku = 1;
+                        pocetNakoupenychBytuCelkem += 1;
+                        pocetBytuProOdpisy += 1; // Nový koupený byt je předmětem odpisů
+                        
+                        // Aktualizace portfolia
+                        currentPocetBytu += 1;
+                        zbyvajiciDluh += novaHypoteka;
+                        currentSplatkaMesicne += splatkaNoveHypotekyMesicne;
+                        
+                        // Po nákupu musíme přepočítat Hodnotu Portfolia
+                        hodnotaPortfolia = currentPocetBytu * hodnotaBytuAktualni;
+                    }
+                }
+
+                // --- KROK 3: AMORTIZACE ---
+                let urosRok = 0;
+                let jistinaRok = 0;
+                let splatkaMesicneCelkem = currentSplatkaMesicne;
+                
+                // POZNÁMKA PRO ÚPRAVY: Zde probíhá amortizace dluhu. Zbytek dluhu a splátka Mesicne
+                // by se měly aktualizovat pro další cyklus.
+                if (dluhNaZacatkuRoku > 0) {
+                    const splatkaRocne = splatkaMesicneCelkem * 12;
+                    
+                    // Přesnější roční amortizace úroku z průměrného dluhu během roku
+                    urosRok = dluhNaZacatkuRoku * urokyRocne; 
+                    
+                    jistinaRok = splatkaRocne - urosRok;
+                    
+                    // Ochranné mechanismy
+                    if (jistinaRok < 0) jistinaRok = 0; 
+                    if (jistinaRok > dluhNaZacatkuRoku) jistinaRok = dluhNaZacatkuRoku; 
+
+                    zbyvajiciDluh -= jistinaRok;
+                    if (zbyvajiciDluh < 0) {
+                        zbyvajiciDluh = 0;
+                        currentSplatkaMesicne = 0; // Splátka končí, pokud je dluh 0
+                    }
+                }
+                
+                // --- KROK 4: PŘÍJMY, NÁKLADY, DAŇ ---
+                const pocetPronajatych = currentPocetBytu - 1; // Vždy -1 pro vlastní bydlení
+                const najemRocniHruby = pocetPronajatych * (najemStart * 12) * inflaceFaktor;
+                const rodinnePrijmyMesicne = rodinnePrijmyMesicneStart * inflaceFaktor; 
+                const nkladyFixRodinaRok = nakladyZapocitat ? nkladyFixRodinaRokStart * inflaceFaktor : 0; 
+                const nkladyPeceRok = nkladyPeceRokAlt * inflaceFaktor; // Fixní pro Daň (z index.php)
+                const opexRocne = najemRocniHruby * (params.provozni_naklady_perc / 100); 
+                
+                // Odpisy
+                // Odpisujeme z původní, neinflační ceny (použijeme počet Byty pro odpisy)
+                const odpisRocne = (hodnotaBytuStart / 30) * pocetBytuProOdpisy; 
+
+                // Daňový základ a Daň
+                // Daňový základ = Hrubý nájem - Odpisy - Fixní náklady Daň (nkladyPeceRok) - OPEX
+                const zakladDane = Math.max(0, najemRocniHruby - odpisRocne - nkladyPeceRok - opexRocne);
+                const danRocne = zakladDane * danZNajmuPerc;
+
+                // Čistý Nájem (Po odečtení VŠECH nákladů)
+                const najemCistyRok = najemRocniHruby - opexRocne - danRocne;
+
+                // --- KROK 5: CASH FLOW A BONITA ---
+                const splatkaRocneCelkem = currentSplatkaMesicne * 12;
+                const cashflowPortfolioRok = najemCistyRok - splatkaRocneCelkem; 
+                
+                const ltvRok = hodnotaPortfolia > 0 ? (zbyvajiciDluh / hodnotaPortfolia) * 100 : 0;
+                const equityRok = hodnotaPortfolia - zbyvajiciDluh;
+
+                // Rodinný CF = Příjmy Rodiny (roční) - Náklady Rodiny (roční) + Portfolio CF
+                const rodinnePrijmyRocne = rodinnePrijmyMesicne * 12;
+                
+                const cashflowRodinaRok = rodinnePrijmyRocne - nkladyFixRodinaRok + cashflowPortfolioRok; 
+                
+                const dtiRok = rodinnePrijmyMesicne > 0 ? (currentSplatkaMesicne / rodinnePrijmyMesicne) * 100 : 0;
+                
+                // Uložení dat pro daný rok
+                simulacniData.push({
+                    rok: n,
+                    hodnota: hodnotaPortfolia, 
+                    dluh: zbyvajiciDluh,       
+                    equity: equityRok,         
+                    ltv: ltvRok,               
+                    cf: cashflowPortfolioRok,           
+                    dti: dtiRok,               
+                    rodina_cf: cashflowRodinaRok, 
+
+                    // Detailní položky
+                    najem_hruby: najemRocniHruby,
+                    splatka_rocne: splatkaRocneCelkem, 
+                    uroky: urosRok,                     
+                    jistina: jistinaRok,                
+                    opex: opexRocne,
+                    // Pro detailní tabulku
+                    nklady_fix_rodina: nkladyFixRodinaRok, // Rodinné náklady
+                    nklady_fix_dan: nkladyPeceRok, // Náklady na péči pro daň
+                    odpisy: odpisRocne,
+                    dan: danRocne,
+                    prijmy_mesicne: rodinnePrijmyMesicne, 
+                    celkem_bytu: currentPocetBytu,
+                    bytu_nakoupeno_tento_rok: bytuNakoupenoVTmtoRoku,
+                });
+            }
+            
+            // 2. Zobrazení souhrnných dat
+            // POZNÁMKA PRO ÚPRAVY: Souhrnné údaje (Summary) zůstávají s jednotkami, jak bylo předtím.
+            const celkovaSplatkaRocne = celkovaSplatkaMesicne * 12;
+
+            displaySummary(params, currentPocetBytu, pocetNakoupenychBytuCelkem, dluhPocatecni, celkovaSplatkaMesicne, rezervaPotrebna, PROGNOSTICKE_ROKY, rodinnePrijmyMesicneStart, nkladyFixRodinaRokStart, simulacniData);
+            
+            // Získání dat pro Rok 1 a poslední rok
+            const rok1 = simulacniData[0];
+            const rokFinal = simulacniData[PROGNOSTICKE_ROKY - 1]; 
+            
+            // 3. Zobrazení výsledků
+            // POZNÁMKA PRO ÚPRAVY: Hlavní výsledky (Results) zůstávají s jednotkami, jak bylo předtím.
+            displayResults(rok1, rokFinal, params, dluhPocatecni);
+            
+            // 4. Uložení dat pro detailní tabulku a aktualizace UI
+            window.simulacniData = simulacniData; 
+            const container = document.getElementById('detailni-tabulka-container');
+
+            if (params.toggleDetailTable) {
+                // POZNÁMKA PRO ÚPRAVY: Zde se volá detailní tabulka s formátováním bez jednotek v buňkách.
+                displayDetailTable(window.simulacniData);
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+        
+        /**
+         * Zobrazí souhrnné informace
+         * POZNÁMKA PRO ÚPRAVY: Zde se používá formatNum s jednotkami.
+         */
+        function displaySummary(params, currentPocetBytuStart, pocetNakoupenychBytuStart, dluhPocatecni, splatkaMesicne, rezervaPotrebna, prognozaLet, rodinnePrijmyMesicneStart, nkladyFixRodinaRokStart, simulacniData) {
+            
+            let summaryText;
+            let dynamickyNakoupenoCelkem = 0;
+            if (simulacniData && simulacniData.length > 0) {
+                 dynamickyNakoupenoCelkem = simulacniData.reduce((sum, d) => sum + d.bytu_nakoupeno_tento_rok, 0);
+            }
+
+            const pocetPronajatychBytuStart = currentPocetBytuStart - 1;
+
+            if (params.strategieNakupu === 'agresivni_start') {
+                 summaryText = `Model simuluje **AGRESIVNÍ DLUHOVÉ PORTFOLIO** (Start: ${pocetPronajatychBytuStart} pronajímaných bytů s dluhem + 1 Vlastní = **${currentPocetBytuStart} ks**). Akvizice dalšího ${dynamickyNakoupenoCelkem} bytů v průběhu let. Prognóza na ${prognozaLet} let.`;
+            } else if (params.strategieNakupu === 'agresivni') {
+                 summaryText = `Model simuluje **MAXIMÁLNÍ RŮST (Dluh/CF)** (Start: ${pocetPronajatychBytuStart} pronajímaných bytů, 0 Dluh + 1 Vlastní = **${currentPocetBytuStart} ks**). Akvizice ${dynamickyNakoupenoCelkem} bytů probíhá, pokud LTV < ${params.maxLtvNakup}% a Roční Rodinný CF > 0 i po zohlednění nové hypotéky. Prognóza na ${prognozaLet} let.`;
+            } else {
+                summaryText = `Model simuluje **KONZERVATIVNÍ DRŽENÍ (C9)** (Start: ${pocetPronajatychBytuStart} pronajímaných bytů, 0 Dluh + 1 Vlastní = **${currentPocetBytuStart} ks**). Během prognózy nejsou nakupovány žádné další nemovitosti. Prognóza na ${prognozaLet} let.`;
+            }
+            
+            const mesicniNajemCelkemStart = pocetPronajatychBytuStart * params.najem_start;
+            const rezervaPotrebnaAktualni = mesicniNajemCelkemStart * (params.rezerva_mesice || 0);
+
+            document.getElementById('model-summary').innerHTML = summaryText;
+            document.getElementById('res-celkem-bytu').textContent = formatNum(currentPocetBytuStart, 0, ' ks');
+            document.getElementById('res-hodnota-rok0').textContent = formatNum(currentPocetBytuStart * params.byt_cena);
+            
+            document.getElementById('res-dluh-pocatecni').textContent = formatNum(dluhPocatecni); 
+            document.getElementById('res-splatka-mesicne').textContent = formatNum(splatkaMesicne, 0, ' Kč/měs.');
+            
+            document.getElementById('res-rezerva-mesice').textContent = params.rezerva_mesice;
+            document.getElementById('res-rezerva-potrebna').textContent = formatNum(rezervaPotrebnaAktualni);
+
+            document.getElementById('res-rodinny-prijem-mesicne').textContent = formatNum(rodinnePrijmyMesicneStart, 0, ' Kč/měs.');
+            document.getElementById('res-naklady-fix-rocne').textContent = formatNum(nkladyFixRodinaRokStart, 0, ' Kč');
+            document.getElementById('res-bytu-nakoupeno').textContent = dynamickyNakoupenoCelkem;
+
+            const statusElement = document.getElementById('rodinnaBonitaStatus');
+            statusElement.textContent = '';
+            if (params.nezapocitatPrijmy && params.nezapocitatNaklady) {
+                statusElement.textContent = '(Bonita VYLOUČENA)';
+            } else if (params.nezapocitatPrijmy) {
+                 statusElement.textContent = '(Příjmy VYLOUČENY)';
+            } else if (params.nezapocitatNaklady) {
+                 statusElement.textContent = '(Náklady VYLOUČENY)';
+            } else {
+                 statusElement.textContent = '(Zapnutá Bonita)';
+            }
+            
+            document.getElementById('prognoza-rok-title').textContent = `PO ${PROGNOSTICKE_ROKY}. LETECH`;
+            document.getElementById('bonita-rok-title').textContent = `PO ${PROGNOSTICKE_ROKY}. LETECH`;
+        }
+
+
+        /**
+         * Zobrazí hlavní souhrnné výsledky
+         * POZNÁMKA PRO ÚPRAVY: Zde se používá formatNum s jednotkami.
+         */
+        function displayResults(rok1, rokFinal, params, dluhPocatecni) {
+            
+            // Pomocné funkce pro formátování DTI a LTV
+            function formatDTI(value) {
+                const className = value > 50 ? 'negative-value' : (value > 40 ? 'warning-value' : 'positive-value');
+                return `<span class="${className}">${formatNum(value, 1, ' %')}</span>`;
+            }
+            function formatLTV(value) {
+                const className = value > 65 ? 'negative-value' : (value > 50 ? 'warning-value' : 'positive-value');
+                return `<span class="${className}">${formatNum(value, 1, ' %')}</span>`;
+            }
+            function formatDluh(value) {
+                 return value <= 0 ? formatNum(0) : formatNum(value);
+            }
+            
+            // Rok 1
+            document.getElementById('rok1-hodnota').innerHTML = formatNum(rok1.hodnota)
+            document.getElementById('rok1-equity').innerHTML = formatNum(rok1.equity)
+            document.getElementById('rok1-dluh').innerHTML = formatDluh(rok1.dluh)
+            document.getElementById('rok1-ltv').innerHTML = formatLTV(rok1.ltv)
+            
+            const cf1Class = rok1.cf >= 0 ? 'positive-value' : 'negative-value';
+            document.getElementById('rok1-cf').innerHTML = `<span class="${cf1Class}">${formatNum(rok1.cf)}</span>`
+            document.getElementById('rok1-dan').innerHTML = formatNum(rok1.dan)
+            
+            // Rodinná bonita
+            const prijmyText1 = params.nezapocitatPrijmy ? 'VYLOUČENO' : formatNum(rok1.prijmy_mesicne, 0, ' Kč/měs.');
+            const prijmyText20 = params.nezapocitatPrijmy ? 'VYLOUČENO' : formatNum(rokFinal.prijmy_mesicne, 0, ' Kč/měs.');
+
+            document.getElementById('bonita-prijmy-rok1').innerHTML = prijmyText1
+            document.getElementById('bonita-prijmy-rok20').innerHTML = prijmyText20
+            
+            document.getElementById('bonita-dti-rok1').innerHTML = rok1.dti > 0 ? formatDTI(rok1.dti) : '0 %'
+            document.getElementById('bonita-dti-rok20').innerHTML = rokFinal.dti > 0 ? formatDTI(rokFinal.dti) : '0 %'
+
+            const cfRodina1Class = rok1.rodina_cf >= 0 ? 'positive-value' : 'negative-value';
+            const cfRodina20Class = rokFinal.rodina_cf >= 0 ? 'positive-value' : 'negative-value';
+            document.getElementById('bonita-cf-rok1').innerHTML = `<span class="${cfRodina1Class}">${formatNum(rok1.rodina_cf)}</span>`
+            document.getElementById('bonita-cf-rok20').innerHTML = `<span class="${cfRodina20Class}">${formatNum(rokFinal.rodina_cf)}</span>`
+
+            // Prognóza po 20 letech
+            document.getElementById('rok20-hodnota').innerHTML = formatNum(rokFinal.hodnota)
+            document.getElementById('rok20-equity').innerHTML = formatNum(rokFinal.equity)
+            document.getElementById('rok20-dluh').innerHTML = formatDluh(rokFinal.dluh)
+            document.getElementById('rok20-ltv').innerHTML = formatLTV(rokFinal.ltv)
+            
+            const cf20Class = rokFinal.cf >= 0 ? 'positive-value' : 'negative-value';
+            document.getElementById('rok20-cf').innerHTML = `<span class="${cf20Class}">${formatNum(rokFinal.cf)}</span>`
+            document.getElementById('rok20-dan').innerHTML = formatNum(rokFinal.dan) // POZNÁMKA PRO ÚPRAVY: Chybělo zobrazení daně pro rok 20, přidáno.
+        }
+
+        /**
+         * Vykreslí detailní tabulku pro všechny prognostické roky.
+         * POZNÁMKA PRO ÚPRAVY: Tato funkce byla upravena tak, aby nepoužívala jednotky (Kč, %) v buňkách.
+         * Místo formatMillions(..., ' Mio. Kč') se používá formatMillions(...) bez suffixu.
+         */
+        function displayDetailTable(data) {
+            const container = document.getElementById('detailni-tabulka-container');
+
+            // POZNÁMKA PRO ÚPRAVY: Jednotky jsou nyní pouze v hlavičce (Mio. Kč, tis. Kč, %)
+            let tableHTML = `<div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                    <thead>
+                        <tr class="text-right">
+                            <th class="text-left sticky-col">Rok</th>
+                            <th>Počet Bytů (ks)</th>
+                            <th>Nový Nákup (ks)</th>
+                            <th>Hodnota Port. (Mio. Kč)</th>
+                            <th>Equity (Mio. Kč)</th>
+                            <th>Dluh (Mio. Kč)</th>
+                            <th>LTV (%)</th>
+                            <th>Portfolio CF (tis. Kč)</th>
+                            <th>Hrubý Nájem (tis. Kč)</th>
+                            <th>Hypo Spl. (tis. Kč)</th>
+                            <th>Rodinný CF (tis. Kč)</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+
+            data.forEach(d => {
+                const cfClass = d.cf >= 0 ? 'positive-value' : 'negative-value';
+                const rodinaCfClass = d.rodina_cf >= 0 ? 'positive-value' : 'negative-value';
+                
+                const ltvClass = d.ltv > 65 ? 'negative-value' : (d.ltv > 50 ? 'warning-value' : 'positive-value');
+                
+                const dluhDisp = d.dluh <= 0 ? formatMillions(0) : formatMillions(d.dluh);
+                
+                const nakupDisp = d.bytu_nakoupeno_tento_rok > 0 ? `<span class="positive-value">${d.bytu_nakoupeno_tento_rok}</span>` : '0';
+                
+                tableHTML += `<tr class="text-right">
+                    <td class="text-left sticky-col warning-value">${d.rok}.</td>
+                    <td class="number-display-detail">${formatNum(d.celkem_bytu, 0, '')}</td>
+                    <td class="number-display-detail">${nakupDisp}</td>
+                    <td class="number-display-detail">${formatMillions(d.hodnota)}</td>
+                    <td class="number-display-detail positive-value">${formatMillions(d.equity)}</td>
+                    <td class="number-display-detail positive-value">${dluhDisp}</td>
+                    <td class="number-display-detail"><span class="${ltvClass}">${formatNum(d.ltv, 1, '')}</span></td>
+                    <td class="number-display-detail"><span class="${cfClass}">${formatThousands(d.cf)}</span></td>
+                    <td class="number-display-detail">${formatThousands(d.najem_hruby)}</td>
+                    <td class="number-display-detail">${formatThousands(d.splatka_rocne)}</td>
+                    <td class="number-display-detail"><span class="${rodinaCfClass}">${formatThousands(d.rodina_cf)}</span></td>
+                </tr>`;
+            });
+
+            tableHTML += `</tbody></table></div>`;
+            container.innerHTML = tableHTML;
+        }
+
+        /**
+         * Inicializuje posluchače událostí pro automatické spouštění simulace.
+         */
+        function initAutoUpdate() {
+            const form = document.getElementById('prognosisForm');
+            const inputs = form.querySelectorAll('input, select');
+            
+            inputs.forEach(input => {
+                if (input.type === 'number' || input.type === 'text') {
+                    input.addEventListener('input', runSimulation);
+                } else if (input.tagName === 'SELECT' || input.type === 'checkbox') {
+                    input.addEventListener('change', runSimulation);
+                }
+            });
+
+            // Speciální obsluha pro přepínač vzhledu (C8)
+            document.getElementById('toggleDarkMode').addEventListener('change', function() {
+                document.body.classList.toggle('light-mode', !this.checked);
+            });
+        }
+        
+        // Spustit simulaci při prvním načtení stránky a inicializovat automatické přepočty
+        window.onload = function() {
+            // Výchozí nastavení pro požadovaný test (Agresivní strategie, vysoké LTV)
+            document.getElementById('strategieNakupu').value = 'agresivni';
+            document.getElementById('maxLtvNakup').value = 90; 
+            document.getElementById('ltvNovyNakup').value = 90; 
+
+            runSimulation();
+            initAutoUpdate();
+        };
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+/* css.css */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.chat-container {
+    background: #121212;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    border-radius: 8px;
+    overflow: hidden;
+    max-width: 100%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+.chat-top-controls {
+    padding: 8px 12px;
+    background: #1e1e1e;
+    border-bottom: 1px solid #333;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.chat-top-controls label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #aaa;
+}
+
+.chat-main-layout {
+    display: flex;
+    height: 300px; /* můžeš upravit podle potřeby */
+    overflow: hidden;
+}
+
+.chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    overflow: hidden;
+}
+
+.chat-history {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    background: #1a1a1a;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-family: monospace;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+#chat-message-input {
+    width: 100%;
+    padding: 10px 45px 10px 12px;
+    border-radius: 20px;
+    border: 1px solid #444;
+    background: #252525;
+    color: white;
+    resize: none;
+    max-height: 80px;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+#chat-send-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+#chat-send-btn:hover {
+    background: #45a049;
+}
+
+.chat-sidebar {
+    width: 180px;
+    background: #1a1a1a;
+    padding: 10px;
+    border-left: 1px solid #333;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.chat-sidebar h4 {
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #64b5f6;
+}
+
+.chat-user-list {
+    list-style: none;
+    overflow-y: auto;
+}
+
+.chat-user-list li {
+    padding: 4px 0;
+    font-size: 13px;
+    color: #bbb;
+}
+
+/* Responsivní pro menší obrazovky */
+@media (max-width: 768px) {
+    .chat-main-layout {
+        flex-direction: column;
+    }
+    .chat-sidebar {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid #333;
+        max-height: 100px;
+    }
+}

@@ -1,0 +1,225 @@
+<?php
+// 👇 Ladící režim – zobrazí všechny chyby
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+session_start();
+
+// Základní ochrana: musí být přihlášený
+if (!isset($_SESSION['auth']) || $_SESSION['auth'] !== true) {
+    header('Location: /moduly/system/prihlaseni/');
+    exit;
+}
+
+// Povolit: level 0 (noví uživatelé) + level 10+ (admini pro správu/test)
+$level = (int)($_SESSION['level'] ?? 0);
+
+if ($level !== 0 && $level < 10) {
+    // Level 1–9 → nepovoleno
+    $_SESSION['error'] = "Tento formulář je určen pouze pro nové uživatele.";
+    header('Location: /profil/');
+    exit;
+}
+
+$message = '';
+$error = '';
+
+// Zpracování odeslání
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $jmeno = trim($_POST['jmeno'] ?? '');
+    $pohlavi = $_POST['pohlavi'] ?? '';
+    $email = $_SESSION['email'] ?? ''; // e-mail z přihlášení (neměnný)
+    $display_name = isset($_POST['display_name']);
+    $nickname = trim($_POST['nickname'] ?? '');
+    $display_photo = isset($_POST['display_photo']);
+    $oblast = trim($_POST['oblast'] ?? '');
+    $dovednosti = $_POST['dovednosti'] ?? [];
+    $motivace = trim($_POST['motivace'] ?? '');
+    $telefon = trim($_POST['telefon'] ?? '');
+    $gdpr = isset($_POST['gdpr']);
+
+    // Validace
+    if (empty($jmeno)) {
+        $error = "Jméno a příjmení je povinné.";
+    } elseif (!in_array($pohlavi, ['muz', 'zena'])) {
+        $error = "Vyberte prosím pohlaví.";
+    } elseif (!$display_name && empty($nickname)) {
+        $error = "Pokud nezobrazujete jméno, zadejte přezdívku.";
+    } elseif (!isset($_FILES['fotka']) || $_FILES['fotka']['error'] !== UPLOAD_ERR_OK) {
+        $error = "Fotografie je povinná.";
+    } elseif (!$gdpr) {
+        $error = "Souhlas se zpracováním osobních údajů je povinný.";
+    } else {
+        // ✅ V reálné verzi by se zde ukládalo do databáze a nastavoval level = 1
+        $message = "Gratulujeme, " . htmlspecialchars($jmeno) . "!<br>"
+                 . "Právě jste se stali Srdcařem Level 1.<br>"
+                 . "<strong>V reálné verzi byste nyní obdržel(a) úroveň 1.</strong>";
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>Srdcař Level 1 – Nadační fond 414</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 700px; margin: 0 auto; background: white; padding: 25px; border-radius: 8px; }
+        h1 { color: #e74c3c; text-align: center; }
+        .welcome { text-align: center; margin-bottom: 25px; }
+        .welcome img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 15px; }
+        .admin-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .message { background: #d4edda; padding: 10px; margin: 10px 0; color: #155724; }
+        .error { background: #f8d7da; padding: 10px; margin: 10px 0; color: #721c24; }
+        .section { margin: 20px 0; padding-bottom: 15px; border-bottom: 1px dashed #eee; }
+        label { display: block; margin-top: 12px; font-weight: bold; }
+        .radio-group label, .checkbox-group label {
+            font-weight: normal;
+            display: inline-block;
+            margin-right: 15px;
+        }
+        input[type="text"], input[type="email"], input[type="tel"], textarea, select {
+            width: 100%; padding: 8px; margin-top: 5px;
+        }
+        .conditional { margin-left: 20px; padding-left: 15px; border-left: 2px solid #eee; }
+        button {
+            margin-top: 20px; padding: 10px 20px; background: #e74c3c; color: white;
+            border: none; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="welcome">
+            <img src="/fotky/petr_zeman.jpg" alt="Petr Zeman">
+
+            <h1>🌟 VÍTEJ SRDCAŘI - FILANTROPE 🌟 </h1>
+
+            <p>Gratulujeme! Právě jsi vyrazil správným směrem na cestě osovního růstu, tím, že jsi vysoupal/a <strong>NA PRVNI STUPÍNEK</strong> našeho Srdcařského žebříčku!</p>
+
+<p><strong>Toto je nultá úroveň. Na této urovni nám pomáháš už jen tím, že tu jsi a používáš náš systém. A tak to může i zůstat. Pro nás jsi Srdacař začátečník adept. Už jen to, že jsi tu a to je to důležité a je to obrovská věc. Možná o tom nevíš, ale právě jsi udělal první krok na cestě k filantropingu. Nacázíš se na startovací nulté úrovni.</strong></p>
+
+	<p><strong> TO, ŽE JSI TU ZNAMENÁ, ŽE JSI SRDCAŘ A TO JE TO DŮLŽITÉ </strong></p>
+
+<p>K tomu aby jsi se však stal pravím srdcařem, aby jsi postoupil na první level 1, a především aby jsi námm dokázal, že o něco takového vůbec stojíš, tě potřbujeme  léle poznat. 
+
+<p>Já jsem <strong>Petr ZEMAN</strong>, správce a zakladatel Nadačního fondu 414. Moc Vám děkuji za Váš zájem a za to, že jste se dostal/a až sem. To pro nás znamená jediné, že patříte k lidem, kteří chtějí pomáhat. To jestli se rozhodnete jít dál a pokusíte se stát našim srdcařem a být součástí naší komunity, potřebujeme ještě pár doplňujících informací v tomto krátkém formuláři.</p>
+
+        </div>
+
+        <?php if ($level >= 10): ?>
+            <div class="admin-warning">
+                ⚠️ Jste přihlášen jako admin (level <?= $level ?>).<br>
+                Tento formulář je určen pro nové uživatele (level 0).<br>
+                Můžete ho vyplnit pro testování, ale ve skutečnosti byste level 1 neměli potřebovat.
+            </div>
+        <?php endif; ?>
+
+        <?php if ($message): ?>
+            <div class="message"><?= $message ?></div>
+        <?php else: ?>
+            <?php if ($error): ?>
+                <div class="error"><?= htmlspecialchars($error) ?></div>
+            <?php endif; ?>
+
+            <form method="POST" enctype="multipart/form-data">
+                <!-- Část I: Identifikace -->
+                <div class="section">
+                    <p><strong>E-mail:</strong> <?= htmlspecialchars($_SESSION['email'] ?? '—') ?> (neměnný)</p>
+
+                    <label for="jmeno">Jméno a příjmení *</label>
+                    <input type="text" id="jmeno" name="jmeno" value="<?= htmlspecialchars($_POST['jmeno'] ?? '') ?>" required>
+
+                    <label>Pohlaví *</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="pohlavi" value="muz" <?= (($_POST['pohlavi'] ?? '') === 'muz') ? 'checked' : '' ?>> Muž</label>
+                        <label><input type="radio" name="pohlavi" value="zena" <?= (($_POST['pohlavi'] ?? '') === 'zena') ? 'checked' : '' ?>> Žena</label>
+                    </div>
+                </div>
+
+                <!-- Část II: Profil -->
+                <div class="section">
+                    <label class="checkbox-group">
+                        <input type="checkbox" name="display_name" <?= isset($_POST['display_name']) ? 'checked' : '' ?>>
+                        Chci zobrazovat Jméno a Příjmení v komunitě
+                    </label>
+
+                    <div class="conditional" id="nickname-field" style="<?= !isset($_POST['display_name']) ? 'display:block;' : 'display:none;' ?>">
+                        <label for="nickname">Přezdívka / Nick *</label>
+                        <input type="text" id="nickname" name="nickname" value="<?= htmlspecialchars($_POST['nickname'] ?? '') ?>">
+                    </div>
+
+                    <label for="fotka">Fotografie / Profilový obrázek (.jpg, .png) *</label>
+                    <input type="file" id="fotka" name="fotka" accept=".jpg,.jpeg,.png" required>
+
+                    <label class="checkbox-group">
+                        <input type="checkbox" name="display_photo" <?= isset($_POST['display_photo']) ? 'checked' : '' ?>>
+                        Chci zobrazovat svou Fotku v komunitě
+                    </label>
+                </div>
+
+                <!-- Část III: Doplňující info -->
+                <div class="section">
+                    <label for="oblast">Místo / Oblast působení (např. Vrchlabí)</label>
+                    <input type="text" id="oblast" name="oblast" value="<?= htmlspecialchars($_POST['oblast'] ?? '') ?>">
+
+                    <label>Druh pomoci / Dovednosti (vyberte všechny relevantní)</label>
+                    <?php
+                    $dovednosti_možnosti = [
+                        'texty' => 'Psaní textů',
+                        'marketing' => 'Marketing / Sociální sítě',
+                        'preklady' => 'Překlady',
+                        'pravni' => 'Právní / Ekonomická konzultace',
+                        'fyzicka' => 'Fyzická pomoc / Logistika',
+                        'jina' => 'Jiná profese / dovednost'
+                    ];
+                    foreach ($dovednosti_možnosti as $klic => $nazev):
+                        $checked = isset($_POST['dovednosti']) && in_array($klic, $_POST['dovednosti']);
+                    ?>
+                        <div>
+                            <label>
+                                <input type="checkbox" name="dovednosti[]" value="<?= $klic ?>" <?= $checked ? 'checked' : '' ?>>
+                                <?= $nazev ?>
+                            </label>
+                        </div>
+                    <?php endforeach; ?>
+
+                    <label for="motivace">Proč se chcete zapojit? (nepovinné)</label>
+                    <textarea id="motivace" name="motivace" rows="3"><?= htmlspecialchars($_POST['motivace'] ?? '') ?></textarea>
+
+                    <label for="telefon">Telefonní kontakt</label>
+                    <input type="tel" id="telefon" name="telefon" value="<?= htmlspecialchars($_POST['telefon'] ?? '') ?>">
+                </div>
+
+                <!-- Souhlas -->
+                <div class="section">
+                    <label class="checkbox-group">
+                        <input type="checkbox" name="gdpr" <?= isset($_POST['gdpr']) ? 'checked' : '' ?> required>
+                        Souhlasím se zpracováním mých osobních údajů a fotografie podle <a href="/moduly/system/gdpr/" target="_blank">zásad ochrany osobních údajů</a>.
+                    </label>
+                    <p style="font-size:0.9em; margin-top:8px;">
+                        Uložením údajů souhlasíte s pravidly komunity a zásadami ochrany osobních údajů Nadačního fondu 414.
+                    </p>
+                </div>
+
+                <button type="submit">Uložit a vstoupit do Úrovně 1</button>
+            </form>
+        <?php endif; ?>
+    </div>
+
+    <script>
+        document.querySelector('input[name="display_name"]').addEventListener('change', function() {
+            document.getElementById('nickname-field').style.display = this.checked ? 'none' : 'block';
+        });
+    </script>
+</body>
+</html>

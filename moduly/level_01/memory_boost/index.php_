@@ -1,0 +1,295 @@
+<?php
+$scoresFile = 'scores.json';
+$highScore = 0;
+$highScorer = 'Nikdo';
+
+if (file_exists($scoresFile)) {
+    $data = json_decode(file_get_contents($scoresFile), true);
+    if (!empty($data)) {
+        $highScore = $data['score'];
+        $highScorer = htmlspecialchars($data['name']);
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Boost</title>
+    <style id="theme-style">
+        :root {
+            --bg: #f0f0f0;
+            --text: #333;
+            --card-bg: white;
+            --shadow: rgba(0,0,0,0.1);
+        }
+        .dark-theme {
+            --bg: #1e1e1e;
+            --text: #f0f0f0;
+            --card-bg: #2d2d2d;
+            --shadow: rgba(0,0,0,0.3);
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            transition: background 0.3s, color 0.3s;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 10px;
+        }
+        #game {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px auto;
+        }
+        .square {
+            height: 140px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px var(--shadow);
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        #red { background-color: #ff4d4d; }
+        #blue { background-color: #4d79ff; }
+        #green { background-color: #4dff88; }
+        #yellow { background-color: #ffeb3b; }
+
+        .active {
+            opacity: 0.5;
+            transform: scale(0.95);
+        }
+
+        button {
+            background: #4a6fa5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        button:hover {
+            background: #3a5a80;
+        }
+        input {
+            padding: 8px;
+            font-size: 1em;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            width: 200px;
+        }
+        .hidden {
+            display: none;
+        }
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            color: var(--text);
+            border: 1px solid var(--shadow);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="theme-toggle">🌓</button>
+
+    <div class="container">
+        <h1>Memory Boost</h1>
+
+        <div id="player-setup">
+            <p>Zadej své jméno:</p>
+            <input type="text" id="player-name" placeholder="Jméno" maxlength="15" required>
+            <br>
+            <button id="start-btn">Začít hru</button>
+        </div>
+
+        <div id="game-ui" class="hidden">
+            <div>Skóre: <span id="current-score">0</span></div>
+            <div>Nejlepší: <span id="high-score"><?= $highScore ?></span> (<span id="high-scorer"><?= $highScorer ?></span>)</div>
+            <div id="game">
+                <div class="square" id="red"></div>
+                <div class="square" id="blue"></div>
+                <div class="square" id="green"></div>
+                <div class="square" id="yellow"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === Nastavení ===
+        const colors = ['red', 'blue', 'green', 'yellow'];
+        let sequence = [];
+        let playerSequence = [];
+        let level = 0;
+        let playing = false;
+        let playerName = '';
+        let highScore = <?= $highScore ?>;
+        let highScorer = "<?= $highScorer ?>";
+
+        // === DOM prvky ===
+        const playerSetup = document.getElementById('player-setup');
+        const gameUI = document.getElementById('game-ui');
+        const playerNameInput = document.getElementById('player-name');
+        const startBtn = document.getElementById('start-btn');
+        const scoreDisplay = document.getElementById('current-score');
+        const highScoreDisplay = document.getElementById('high-score');
+        const highScorerDisplay = document.getElementById('high-scorer');
+        const squares = document.querySelectorAll('.square');
+        const themeToggle = document.getElementById('theme-toggle');
+
+        // === Web Audio API pro zvuky ===
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(frequency, duration = 200) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+            gainNode.gain.value = 0.3;
+            oscillator.start();
+            setTimeout(() => {
+                oscillator.stop();
+            }, duration);
+        }
+
+        const colorTones = {
+            red: 261.63,    // C4
+            blue: 329.63,   // E4
+            green: 392.00,  // G4
+            yellow: 523.25  // C5
+        };
+
+        // === Události ===
+        startBtn.addEventListener('click', () => {
+            const name = playerNameInput.value.trim();
+            if (!name) {
+                alert('Zadej prosím své jméno!');
+                return;
+            }
+            playerName = name;
+            playerSetup.classList.add('hidden');
+            gameUI.classList.remove('hidden');
+            startGame();
+        });
+
+        squares.forEach(square => {
+            square.addEventListener('click', () => {
+                if (!playing) return;
+                const color = square.id;
+                playerSequence.push(color);
+                flash(square);
+                playTone(colorTones[color]);
+
+                const index = playerSequence.length - 1;
+                if (playerSequence[index] !== sequence[index]) {
+                    gameOver();
+                    return;
+                }
+
+                if (playerSequence.length === sequence.length) {
+                    setTimeout(() => {
+                        level++;
+                        scoreDisplay.textContent = level;
+                        playerSequence = [];
+                        nextRound();
+                    }, 600);
+                }
+            });
+        });
+
+        // === Hra ===
+        function startGame() {
+            playing = true;
+            level = 0;
+            sequence = [];
+            playerSequence = [];
+            scoreDisplay.textContent = level;
+            nextRound();
+        }
+
+        function nextRound() {
+            const nextColor = colors[Math.floor(Math.random() * colors.length)];
+            sequence.push(nextColor);
+            setTimeout(playSequence, 800);
+        }
+
+        function playSequence() {
+            let i = 0;
+            const playNext = () => {
+                if (i >= sequence.length) return;
+                const color = sequence[i];
+                const el = document.getElementById(color);
+                flash(el);
+                playTone(colorTones[color]);
+                i++;
+                setTimeout(playNext, 600);
+            };
+            playNext();
+        }
+
+        function flash(element) {
+            element.classList.add('active');
+            setTimeout(() => element.classList.remove('active'), 300);
+        }
+
+        function gameOver() {
+            playing = false;
+            alert(`Konec hry, ${playerName}!\nDosáhl jsi úrovně ${level}.`);
+
+            if (level > highScore) {
+                highScore = level;
+                highScorer = playerName;
+                highScoreDisplay.textContent = highScore;
+                highScorerDisplay.textContent = highScorer;
+
+                // Uložení skóre
+                fetch('save_score.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: playerName, score: level })
+                });
+            }
+
+            // Reset UI
+            setTimeout(() => {
+                gameUI.classList.add('hidden');
+                playerSetup.classList.remove('hidden');
+                playerNameInput.value = playerName;
+            }, 500);
+        }
+
+        // === Téma ===
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-theme');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+    </script>
+</body>
+</html>

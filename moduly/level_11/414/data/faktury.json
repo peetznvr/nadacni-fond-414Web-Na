@@ -1,0 +1,83 @@
+[
+    {
+        "id": 1,
+        "byt_id": 1,
+        "cislo_faktury": "FV-2025-001",
+        "castka": 4948,
+        "datum_vystaveni": "2025-10-11",
+        "datum_splatnosti": "2025-10-25",
+        "stav": "vystavena"
+    },
+    {
+        "id": 2,
+        "byt_id": 2,
+        "cislo_faktury": "FV-2025-002",
+        "castka": 3128,
+        "datum_vystaveni": "2025-10-11",
+        "datum_splatnosti": "2025-10-25",
+        "stav": "vystavena"
+    },
+    {
+        "id": 3,
+        "byt_id": 3,
+        "cislo_faktury": "FV-2025-003",
+        "castka": 3825,
+        "datum_vystaveni": "2025-10-11",
+        "datum_splatnosti": "2025-10-25",
+        "stav": "vystavena"
+    },
+    {
+        "id": 4,
+        "byt_id": 4,
+        "cislo_faktury": "FV-2025-004",
+        "castka": 5057,
+        "datum_vystaveni": "2025-10-11",
+        "datum_splatnosti": "2025-10-25",
+        "stav": "vystavena"
+    },
+    {
+        "id": 5,
+        "byt_id": 5,
+        "cislo_faktury": "FV-2025-005",
+        "castka": 2049,
+        "datum_vystaveni": "2025-10-11",
+        "datum_splatnosti": "2025-10-25",
+        "stav": "vystavena"
+    },
+    {
+        "id": 6,
+        "byt_id": 6,
+        "cislo_faktury": "FV-2025-006",
+        "castka": 5569,
+        "datum_vystaveni": "2025-10-11",
+        "datum_splatnosti": "2025-10-25",
+        "stav": "vystavena"
+    },
+    {
+        "id": 7,
+        "byt_id": 7,
+        "cislo_faktury": "FV-2025-007",
+        "castka": 4078,
+        "datum_vystaveni": "2025-10-11",
+        "datum_splatnosti": "2025-10-25",
+        "stav": "vystavena"
+    },
+    {
+        "id": 8,
+        "byt_id": 8,
+        "cislo_faktury": "FV-2025-008",
+        "castka": 5821,
+        "datum_vystaveni": "2025-10-11",
+        "datum_splatnosti": "2025-10-25",
+        "stav": "vystavena"
+    },
+    {
+        "id": 9,
+        "byt_id": 9,
+        "cislo_faktury": "FV-2025-009",
+        "castka": 2818,
+        "datum_vystaveni": "2025-10-11",
+        "datum_splatnosti": "2025-10-25",
+        "stav": "vystavena"
+    }
+]

@@ -1,0 +1,19 @@
+body { font-family: Arial, sans-serif; background: #f0f0f0; padding: 20px; }
+.info { background: #e7f3ff; padding: 12px; border-radius: 6px; margin: 15px 0; }
+.hod { font-size: 24px; margin: 20px 0; }
+.karta {
+    display: inline-block; margin: 6px; padding: 10px 14px;
+    background: white; border: 1px solid #ccc; border-radius: 6px;
+    cursor: pointer; font-size: 20px;
+}
+.karta:hover { background: #f9f9f9; }
+.barva-vyber button {
+    font-size: 24px; margin: 5px; padding: 10px 15px;
+    border: 1px solid #ccc; border-radius: 6px;
+    background: white; cursor: pointer;
+}
+.konec {
+    background: #d4edda; padding: 20px; border-radius: 8px;
+    font-size: 20px; text-align: center;
+    margin: 20px 0;
+}

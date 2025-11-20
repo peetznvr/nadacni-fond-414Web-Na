@@ -1,0 +1,19 @@
+{
+    "name": "nadacnifond414/projekt",
+    "description": "Webove stranky pro nadacni fond 414",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "Nadacnifond414\\Projekt\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Petr ZEMAN"
+        }
+    ],
+    "require": {
+        "tracy/tracy": "^2.10",
+        "smalot/pdfparser": "^2.12"
+    }
+}

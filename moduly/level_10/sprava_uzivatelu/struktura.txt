@@ -1,0 +1,13 @@
+/sprava_uzivatelu/
+├── index.php                 ← hlavní soubor
+├── css/
+│   └── sprava.css            ← samostatné CSS
+├── includes/
+│   ├── head.php              ← <head> sekce
+│   ├── admin_check.php       ← kontrola přístupu
+│   ├── actions.php           ← zpracování POST akcí (schválit, odmítnout, odebrat)
+│   ├── pending_section.php   ← sekce „Čekají na schválení“
+│   ├── approved_section.php  ← sekce „Schválení uživatelé“
+│   ├── levels_section.php    ← správa levelů
+│   └── rejected_section.php  ← odmítnutí uživatelé
+└── config/config.php         ← (již existuje)

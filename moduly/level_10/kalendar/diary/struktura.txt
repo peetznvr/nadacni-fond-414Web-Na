@@ -1,0 +1,10 @@
+diar/
+├── index.php           ← původní kalendář (měsíc/týden/den)
+├── home.php          ← nová úvodní stránka s řádkovým seznamem
+├── api/
+│   ├── load.php      ← už máme
+│   ├── save.php      ← už máme
+│   └── edit.php      ← nové – pro úpravu záznamu
+├── diar.txt          ← databáze
+├── css/style.css     ← dark theme
+└── js/script.js      ← rozšířený o nové funkce

@@ -1,0 +1,199 @@
+:root {
+    --text-color: #777;
+    --heading-color: #444;
+    --bg-article: #e8e8e8;
+    --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --header-bg: #4a6fa5;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-main);
+    line-height: 1.7;
+    color: var(--text-color);
+    padding: 1rem 2rem;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #eee;
+    position: relative;
+}
+
+.logo {
+    width: 100px;
+    height: 100px;
+    margin-left: 0;
+}
+
+h1 {
+    font-size: 48pt;
+    text-align: center;
+    font-weight: normal;
+    margin: 0.5em 0;
+    color: var(--heading-color);
+}
+
+h2 {
+    font-size: 36pt;
+    text-align: center;
+    font-weight: normal;
+    margin: 0.5em 0;
+    color: var(--heading-color);
+}
+
+h3 {
+    font-size: 18pt;
+    font-weight: 700;
+    margin-top: 1.5em;
+    color: var(--heading-color);
+}
+
+h4 {
+    font-size: 14pt;
+    font-weight: 700;
+    margin-top: 1em;
+    color: var(--heading-color);
+}
+
+p, li {
+    font-size: 12pt;
+}
+
+.highlight {
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+/* Sekce pro články s tmavším šedým pozadím */
+.article-section {
+    background: var(--bg-article);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border-radius: 8px;
+    border: 1px solid #eee;
+}
+
+/* Styl pro tabulku */
+.contact-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+}
+.contact-table td {
+    border: none;
+    padding: 0.6rem;
+    vertical-align: top;
+    font-size: 10pt;
+}
+.contact-table tr:first-child td {
+    background-color: var(--header-bg);
+    color: white;
+    font-weight: bold;
+}
+
+/* --- NAVIGACE - PŘÍSTUPNOST KLÁVESNICE (TABULÁTOR) --- */
+
+#nav-menu {
+    list-style: none;
+    flex-direction: column;
+
+    position: absolute;
+    top: 100px;
+    right: 2rem;
+    width: calc(100% - 4rem);
+
+    background: white;
+    border: 1px solid #eee;
+    padding: 1rem;
+    z-index: 100;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-radius: 8px;
+
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease-in-out, visibility 0.3s;
+    display: flex;
+
+}
+
+/* Zobrazení menu po kliknutí (přes JS) */
+#nav-menu.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+#nav-menu li {
+    margin: 0;
+    width: 100%;
+}
+
+#nav-menu a {
+    color: var(--heading-color);
+    text-decoration: none;
+    font-size: 1.1em;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    transition: color 0.3s;
+    display: block;
+}
+
+#nav-menu a:hover {
+    color: var(--header-bg);
+    background: var(--bg-article);
+}
+
+/* Hamburger ikona */
+.burger {
+    display: block;
+    cursor: pointer;
+    padding: 10px;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: outline-color 0.15s ease-in-out;
+}
+
+.burger:focus-visible {
+    outline-color: var(--header-bg);
+}
+
+.burger span {
+    display: block;
+    width: 25px;
+    height: 3px;
+    margin: 5px 0;
+    background: var(--heading-color);
+    transition: transform 0.3s, opacity 0.3s;
+}
+
+/* Animace křížku */
+#burger.active span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+}
+#burger.active span:nth-child(2) {
+    opacity: 0;
+}
+#burger.active span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+}
+
+/* Responzivní styly */
+@media (max-width: 768px) {
+    header {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+    }
+    .logo {
+        width: 80px;
+        height: 80px;
+    }
+}

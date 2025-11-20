@@ -1,0 +1,21 @@
+<?php
+header('Content-Type: application/json');
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $input = json_decode(file_get_contents('php://input'), true);
+    $name = trim($input['name'] ?? '');
+    $score = (int)($input['score'] ?? 0);
+
+    if ($name && $score > 0) {
+        $data = ['name' => $name, 'score' => $score];
+        file_put_contents('scores.json', json_encode($data, JSON_UNESCAPED_UNICODE));
+        echo json_encode(['status' => 'success']);
+    } else {
+        http_response_code(400);
+        echo json_encode(['status' => 'error', 'message' => 'Neplatná data']);
+    }
+} else {
+    http_response_code(405);
+    echo json_encode(['status' => 'error', 'message' => 'Metoda není povolena']);
+}
+?>

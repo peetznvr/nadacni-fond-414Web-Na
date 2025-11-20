@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulačka "Shortování Inflace" přes Nemovitosti s Pákou</title>
+    <style>
+        :root {
+            --color-bg: #121212;
+            --color-text: #00ff9d; /* Neon Green */
+            --color-border: #00f3ff; /* Neon Blue */
+            --color-input-bg: #1a1a1a;
+            --color-hover-bg: #1a1a1a;
+            --color-header-bg: #0a0a0a;
+            --color-separator: #333333;
+        }
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Consolas', 'Courier New', monospace;
+            padding: 20px;
+            line-height: 1.6;
+            margin: 0;
+        }
+        h1 {
+            color: var(--color-border);
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+        h2 {
+            color: var(--color-border);
+            border-bottom: 1px dashed var(--color-separator);
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+        .table-container {
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+        th {
+            background-color: var(--color-header-bg);
+            color: var(--color-border);
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid var(--color-border);
+        }
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--color-separator);
+            font-variant-numeric: tabular-nums; /* Align numbers */
+        }
+        tr:hover {
+            background-color: var(--color-hover-bg);
+        }
+        .input-section {
+            background-color: var(--color-input-bg);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid var(--color-separator);
+        }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-between;
+        }
+        .input-item {
+            flex: 1 1 300px;
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-bottom: 5px;
+            color: var(--color-text);
+            font-size: 0.9em;
+        }
+        input[type="number"] {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+            padding: 8px;
+            border-radius: 4px;
+            transition: border-color 0.3s;
+        }
+        input[type="number"]:focus {
+            border-color: var(--color-text);
+            outline: none;
+        }
+        .summary-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: var(--color-input-bg);
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+        .summary-title {
+            color: var(--color-border);
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+        .result-value {
+            font-size: 2.0em;
+            font-weight: bold;
+            color: var(--color-text);
+            text-shadow: 0 0 10px var(--color-text);
+            margin: 10px 0;
+        }
+        .main-result {
+             font-size: 2.5em;
+             color: var(--color-border);
+             text-shadow: 0 0 15px var(--color-border);
+             margin-top: 15px;
+        }
+        .negative-value {
+            color: #ff3333; /* Neon red for losses */
+            text-shadow: 0 0 5px #ff3333;
+        }
+        .unit {
+            font-size: 0.7em;
+            opacity: 0.7;
+            margin-left: 5px;
+        }
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Kalkulačka "Shortování Inflace" přes Nemovitosti s Pákou (LTV 80%)</h1>
+        <p style="text-align: center; color: #aaa;">Model demonstruje reálný nárůst kapitálu díky znehodnocení dluhu inflací.</p>
+
+        <!-- Sekce pro vstupní proměnné -->
+        <h2>Vstupní proměnné</h2>
+        <div class="input-section">
+            <div class="input-group">
+                <div class="input-item">
+                    <label for="initial_property_value">Počáteční hodnota nemovitosti (Kč)</label>
+                    <input type="number" id="initial_property_value" value="10000000" min="1000000" step="500000" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="ltv_ratio">Úvěrové pákové poměr (LTV) (%)</label>
+                    <input type="number" id="ltv_ratio" value="80" min="50" max="90" step="5" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="fixed_interest_rate">Fixní úrok p.a. (%)</label>
+                    <input type="number" id="fixed_interest_rate" value="4.5" min="2.0" max="10.0" step="0.1" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="annual_inflation">Očekávaná roční inflace (%)</label>
+                    <input type="number" id="annual_inflation" value="6.0" min="3.0" max="15.0" step="0.5" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="rent_yield">Počáteční nájemní výnos (%)</label>
+                    <input type="number" id="rent_yield" value="5.0" min="3.0" max="8.0" step="0.1" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="rent_growth">Růst nájmu nad rámec inflace (x% p.a.)</label>
+                    <input type="number" id="rent_growth" value="1.0" min="0.0" max="5.0" step="0.1" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="horizon_years">Investiční horizont (roky)</label>
+                    <input type="number" id="horizon_years" value="20" min="10" max="30" step="1" oninput="calculate()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabulka 1: Vývoj hodnoty nemovitosti a dluhu -->
+        <h2>Tabulka 1: Vývoj hodnoty majetku a znehodnocení dluhu</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rok</th>
+                        <th style="text-align: right;">Hodnota nemovitosti (Nom.)</th>
+                        <th style="text-align: right;">Zbývající dluh (Nom.)</th>
+                        <th style="text-align: right;">Reálná hodnota dluhu (Dnes)</th>
+                        <th style="text-align: right;">Nominální jmění</th>
+                    </tr>
+                </thead>
+                <tbody id="table1_body">
+                    <!-- Data will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tabulka 2: Cashflow (Nájem vs. Splátky) -->
+        <h2>Tabulka 2: Vývoj Cashflow (Vždy při plném pronájmu)</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rok</th>
+                        <th style="text-align: right;">Roční nájemné (Nom.)</th>
+                        <th style="text-align: right;">Roční splátka (Nom.)</th>
+                        <th style="text-align: right;">Čistý Cashflow (Nom.)</th>
+                    </tr>
+                </thead>
+                <tbody id="table2_body">
+                    <!-- Data will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tabulka 3: Shrnutí ROI a Reálná návratnost -->
+        <h2>Shrnutí: Kumulovaný zisk a Reálná návratnost</h2>
+        <div class="summary-section" id="summary_results">
+            <!-- Summary will be inserted here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Formátuje číslo s mezerami jako oddělovači tisíců
+        function formatNumber(num) {
+            if (typeof num !== 'number' || isNaN(num) || num === Infinity) return 'N/A';
+            const sign = num < 0 ? '-' : '';
+            const absoluteNum = Math.abs(num);
+            return sign + absoluteNum.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        // Formátuje procenta
+        function formatPercent(num) {
+            if (typeof num !== 'number' || isNaN(num)) return 'N/A';
+            return num.toFixed(1).replace('.', ',') + ' %';
+        }
+
+        // Vypočítá zbývající zůstatek úvěru v daném roce
+        function getRemainingBalance(loan_amount, fixed_interest_rate, total_years, year) {
+            if (year === 0) return loan_amount;
+            if (year >= total_years) return 0;
+            
+            const monthly_rate = fixed_interest_rate / 100 / 12;
+            const total_payments = total_years * 12;
+
+            if (monthly_rate === 0) {
+                // Bez úroku - lineární splácení jistiny
+                return Math.max(0, loan_amount * (1 - (year / total_years)));
+            }
+            
+            // Anuitní splátka
+            const monthly_payment = loan_amount * monthly_rate / (1 - Math.pow(1 + monthly_rate, -total_payments));
+            
+            // Zůstatek úvěru po 'year * 12' platbách
+            const remaining_balance = loan_amount * Math.pow(1 + monthly_rate, year * 12) - monthly_payment * (Math.pow(1 + monthly_rate, year * 12) - 1) / monthly_rate;
+            
+            return Math.max(0, remaining_balance);
+        }
+
+        // Hlavní funkce pro výpočet
+        function calculate() {
+            // 1. Čtení vstupů
+            const initial_property_value = parseFloat(document.getElementById('initial_property_value').value) || 10000000;
+            const ltv_ratio = parseFloat(document.getElementById('ltv_ratio').value) / 100 || 0.8;
+            const fixed_interest_rate = parseFloat(document.getElementById('fixed_interest_rate').value) || 4.5;
+            const annual_inflation = parseFloat(document.getElementById('annual_inflation').value) || 6.0;
+            const rent_yield = parseFloat(document.getElementById('rent_yield').value) || 5.0;
+            const rent_growth = parseFloat(document.getElementById('rent_growth').value) || 1.0;
+            const horizon_years = parseInt(document.getElementById('horizon_years').value) || 20;
+
+            // --- 2. Počáteční výpočty ---
+            const loan_amount = initial_property_value * ltv_ratio;
+            const equity = initial_property_value * (1 - ltv_ratio);
+
+            const monthly_rate = fixed_interest_rate / 100 / 12;
+            const total_payments = horizon_years * 12;
+
+            let monthly_payment = 0;
+            let annual_payment = 0;
+
+            if (monthly_rate > 0) {
+                // Anuitní splátka
+                monthly_payment = loan_amount * monthly_rate / (1 - Math.pow(1 + monthly_rate, -total_payments));
+            } else if (total_payments > 0) {
+                // Nulový úrok (pouze splácení jistiny)
+                monthly_payment = loan_amount / total_payments;
+            }
+            annual_payment = monthly_payment * 12;
+            
+            const initial_rent = initial_property_value * (rent_yield / 100);
+
+            // Pole pro ukládání ročních dat
+            const yearly_data = [];
+
+            // --- 3. Cyklus (1-20 let) ---
+            for (let n = 0; n <= horizon_years; n++) {
+                // Vzorce dle zadání
+                const property_value = initial_property_value * Math.pow(1 + annual_inflation / 100, n);
+                
+                // Real value of debt (reálná hodnota dluhu v dnešních korunách)
+                const real_loan_value = loan_amount / Math.pow(1 + annual_inflation / 100, n); 
+                
+                // Růst nájemného
+                const rent_year_n = initial_rent * Math.pow(1 + (annual_inflation + rent_growth) / 100, n);
+
+                // Zůstatek úvěru (pro realistický výpočet jmění)
+                const remaining_loan_balance = getRemainingBalance(loan_amount, fixed_interest_rate, horizon_years, n);
+
+                // Nominální jmění
+                const nominal_equity_year_n = property_value - remaining_loan_balance;
+
+                // Čistý cashflow (před zdaněním, bez započtení odpisů)
+                const net_cashflow_year_n = rent_year_n - annual_payment;
+
+                yearly_data.push({
+                    year: n,
+                    property_value: property_value,
+                    remaining_loan_balance: remaining_loan_balance,
+                    real_loan_value: real_loan_value,
+                    nominal_equity: nominal_equity_year_n,
+                    rent_year_n: rent_year_n,
+                    net_cashflow: net_cashflow_year_n
+                });
+            }
+
+            // --- 4. Závěrečné výpočty (20. rok) ---
+            const final_year_data = yearly_data[horizon_years];
+            const property_value_year_20 = final_year_data.property_value;
+            
+            // Nominální čisté jmění (Hodnota nemovitosti - dluh Zbyva)
+            // Poznámka: Zde se držíme logiky (Hodnota - PŮVODNÍ dluh) pro jednoduchou demonstraci inflační páky, i když v reálu je dluh 0 po 20 letech. 
+            // Pro reálný výpočet ROI se použije Nom. jmění z tabulky 1 (Property - Remaining_balance), což je v roce 20 téměř Property value.
+            const final_equity_nominal = property_value_year_20; // V roce 20 je dluh splacen
+
+            // Reálná konečná hodnota jmění (v dnešních korunách)
+            const real_final_equity = final_equity_nominal / Math.pow(1 + annual_inflation / 100, horizon_years);
+
+            // Reálný zisk (v dnešních Kč)
+            const real_gain = real_final_equity - equity;
+
+            // Reálná ROI
+            const real_roi = (real_gain / equity) * 100;
+
+            // Průměrný roční reálný výnos (CAGR)
+            const annual_real_return = (Math.pow(real_final_equity / equity, 1 / horizon_years) - 1) * 100;
+
+            // --- 5. Rendering Tabulek ---
+            renderTable1(yearly_data);
+            renderTable2(yearly_data, annual_payment);
+            renderSummary(equity, final_equity_nominal, real_final_equity, real_roi, annual_real_return);
+        }
+
+        // Rendering Tabulka 1
+        function renderTable1(data) {
+            const tableBody = document.getElementById('table1_body');
+            tableBody.innerHTML = '';
+            data.forEach(d => {
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${d.year}</td>
+                    <td style="text-align: right;">${formatNumber(d.property_value)} <span class="unit">Kč</span></td>
+                    <td style="text-align: right;">${formatNumber(d.remaining_loan_balance)} <span class="unit">Kč</span></td>
+                    <td style="text-align: right;">${formatNumber(d.real_loan_value)} <span class="unit">Kč</span></td>
+                    <td style="text-align: right;">${formatNumber(d.nominal_equity)} <span class="unit">Kč</span></td>
+                `;
+            });
+        }
+
+        // Rendering Tabulka 2
+        function renderTable2(data, annual_payment) {
+            const tableBody = document.getElementById('table2_body');
+            tableBody.innerHTML = '';
+            data.forEach(d => {
+                const cashflowClass = d.net_cashflow < 0 ? 'negative-value' : '';
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${d.year}</td>
+                    <td style="text-align: right;">${formatNumber(d.rent_year_n)} <span class="unit">Kč</span></td>
+                    <td style="text-align: right;">${formatNumber(annual_payment)} <span class="unit">Kč</span></td>
+                    <td style="text-align: right;" class="${cashflowClass}">${formatNumber(d.net_cashflow)} <span class="unit">Kč</span></td>
+                `;
+            });
+        }
+
+        // Rendering Shrnutí
+        function renderSummary(initial_equity, final_equity_nominal, real_final_equity, real_roi, annual_real_return) {
+            const resultElement = document.getElementById('summary_results');
+
+            // Třídy pro zbarvení výsledků
+            const roiClass = real_roi < 0 ? 'negative-value' : '';
+            const annualClass = annual_real_return < 0 ? 'negative-value' : '';
+
+            resultElement.innerHTML = `
+                <div class="summary-title">Vlastní kapitál na začátku (LTV ${document.getElementById('ltv_ratio').value}%):</div>
+                <div class="result-value">${formatNumber(initial_equity)} <span class="unit">Kč</span></div>
+                
+                <hr style="border-color: var(--color-separator); margin: 20px 0;">
+                
+                <div class="summary-title">Nominální čisté jmění po ${document.getElementById('horizon_years').value} letech (Nom. hodnota nemovitosti - 0 Kč dluh):</div>
+                <div class="result-value">${formatNumber(final_equity_nominal)} <span class="unit">Kč</span></div>
+
+                <div class="summary-title">Reálné čisté jmění (v dnešních Kč):</div>
+                <div class="result-value main-result">${formatNumber(real_final_equity)} <span class="unit">Kč</span></div>
+
+                <hr style="border-color: var(--color-separator); margin: 20px 0;">
+
+                <div class="summary-title">REÁLNÁ NÁVRATNOST VLASTNÍHO KAPITÁLU (ROI):</div>
+                <div class="result-value ${roiClass}">${formatPercent(real_roi)}</div>
+
+                <div class="summary-title">Průměrný roční REÁLNÝ výnos (CAGR):</div>
+                <div class="result-value ${annualClass}">${formatPercent(annual_real_return)} p.a.</div>
+            `;
+        }
+
+        // Spuštění kalkulace při načtení stránky a připojení event listenerů
+        window.onload = function() {
+            const inputs = document.querySelectorAll('.input-item input');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculate);
+            });
+            calculate();
+        };
+    </script>
+</body>
+</html>

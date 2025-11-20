@@ -1,0 +1,74 @@
+[
+    {
+        "id": 1,
+        "byt_id": 1,
+        "typ": "faktura",
+        "zprava": "Byla vystavena nová faktura: FV-2025-001",
+        "datum": "2025-10-11 12:37:28",
+        "precteno": false
+    },
+    {
+        "id": 2,
+        "byt_id": 2,
+        "typ": "faktura",
+        "zprava": "Byla vystavena nová faktura: FV-2025-002",
+        "datum": "2025-10-11 12:37:28",
+        "precteno": false
+    },
+    {
+        "id": 3,
+        "byt_id": 3,
+        "typ": "faktura",
+        "zprava": "Byla vystavena nová faktura: FV-2025-003",
+        "datum": "2025-10-11 12:37:28",
+        "precteno": false
+    },
+    {
+        "id": 4,
+        "byt_id": 4,
+        "typ": "faktura",
+        "zprava": "Byla vystavena nová faktura: FV-2025-004",
+        "datum": "2025-10-11 12:37:28",
+        "precteno": false
+    },
+    {
+        "id": 5,
+        "byt_id": 5,
+        "typ": "faktura",
+        "zprava": "Byla vystavena nová faktura: FV-2025-005",
+        "datum": "2025-10-11 12:37:28",
+        "precteno": false
+    },
+    {
+        "id": 6,
+        "byt_id": 6,
+        "typ": "faktura",
+        "zprava": "Byla vystavena nová faktura: FV-2025-006",
+        "datum": "2025-10-11 12:37:28",
+        "precteno": false
+    },
+    {
+        "id": 7,
+        "byt_id": 7,
+        "typ": "faktura",
+        "zprava": "Byla vystavena nová faktura: FV-2025-007",
+        "datum": "2025-10-11 12:37:28",
+        "precteno": false
+    },
+    {
+        "id": 8,
+        "byt_id": 8,
+        "typ": "faktura",
+        "zprava": "Byla vystavena nová faktura: FV-2025-008",
+        "datum": "2025-10-11 12:37:28",
+        "precteno": false
+    },
+    {
+        "id": 9,
+        "byt_id": 9,
+        "typ": "faktura",
+        "zprava": "Byla vystavena nová faktura: FV-2025-009",
+        "datum": "2025-10-11 12:37:28",
+        "precteno": false
+    }
+]

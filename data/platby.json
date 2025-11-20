@@ -1,0 +1,38 @@
+[
+    {
+        "najemnik_id": 1,
+        "mesic": "2025-10",
+        "castka": 12000,
+        "datum": "2025-10-11"
+    },
+    {
+        "najemnik_id": 1,
+        "mesic": "2025-09",
+        "castka": 12000,
+        "datum": "2025-09-11"
+    },
+    {
+        "najemnik_id": 2,
+        "mesic": "2025-10",
+        "castka": 10500,
+        "datum": "2025-10-11"
+    },
+    {
+        "najemnik_id": 2,
+        "mesic": "2025-09",
+        "castka": 10500,
+        "datum": "2025-09-13"
+    },
+    {
+        "najemnik_id": 3,
+        "mesic": "2025-10",
+        "castka": 13000,
+        "datum": "2025-10-11"
+    },
+    {
+        "najemnik_id": 4,
+        "mesic": "2025-08",
+        "castka": 9500,
+        "datum": "2025-08-12"
+    }
+]

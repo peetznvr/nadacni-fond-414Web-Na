@@ -1,0 +1,4 @@
+id;email;jmeno;pohlavi;telefon;oblast;cas;misto;datum_registrace;heslo;level;schvalen;foto;pribehy;poznamka;posledni_kontakt;level_popis
+user_68c543a0b7b5f;petrzeman@nf414.cz;admin;muž;chybi;chybi;chybi;chybi;"2025-09-13 12:12:48";$2y$10$FLJ9AjBiFbmDP58uLjPScuLYQLwp0PcpPXo6HDUBGw54i.ZP8pfg2;4;ano;;[];;;
+user_68c543a0b7bcc;peetznvr@seznam.cz;admin;chybi;chybi;chybi;chybi;chybi;"2025-09-13 12:12:48";$2y$10$FLJ9AjBiFbmDP58uLjPScuLYQLwp0PcpPXo6HDUBGw54i.ZP8pfg2;10;ano;fotky/peetznvr_seznam.cz.png;[];;;
+user_68c543a0b8506;petrznvr@gmail.com;"Petr ZEMAN";muž;739356403;administrativa;6;Vrchlabí;"11.09.2025 16:29:32";$2y$10$Pr0JrW6HLk.e9TywDqMR1OuEnaj0eB8Lb8ELINY.h3DbfVGlRNYbm;0;ne;fotky/petrznvr_gmail.com.png;[];;;

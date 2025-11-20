@@ -1,0 +1,10 @@
+/moduly/level_10/docs_man/
+├── index.php
+├── includes/
+│   ├── config.inc.php
+│   ├── functions.inc.php
+│   ├── db.inc.php
+│   ├── ajax.inc.php
+│   ├── upload.inc.php
+│   ├── delete.inc.php
+│   └── search.inc.php

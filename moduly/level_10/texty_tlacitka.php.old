@@ -1,0 +1,37 @@
+<?php
+// Načti všechny text_*.php moduly
+$text_modules = [];
+$dir = opendir(__DIR__);
+while (($file = readdir($dir)) !== false) {
+    if (preg_match('/^text_(.+)\.php$/', $file, $matches)) {
+        $name = $matches[1];
+        $text_modules[] = [
+            'name' => $name,
+            'url' => 'text_' . $name . '.php',
+            'label' => $name
+        ];
+    }
+}
+closedir($dir);
+?>
+
+<div class="actions">
+    <?php foreach ($text_modules as $mod): ?>
+        <a href="<?= htmlspecialchars($mod['url'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-danger btn-udelat" data-label="<?= htmlspecialchars($mod['label'], ENT_QUOTES, 'UTF-8') ?>">
+            <?= htmlspecialchars(str_replace('_', ' ', $mod['name']), ENT_QUOTES, 'UTF-8') ?>
+        </a>
+    <?php endforeach; ?>
+
+    <a href="text_udelat.php" class="btn btn-danger btn-udelat" data-label="udelat">UDELAT</a>
+    <a href="text_man_sestem.php" class="btn btn-danger btn-udelat" data-label="man_sys">man_sys</a>
+    <a href="text_man_hry.php" class="btn btn-danger btn-udelat" data-label="man_hry">man_hry</a>
+    <a href="text_ai_vize.php" class="btn btn-danger btn-udelat" data-label="ai_vize">ai_vize</a>
+    <a href="uzivatele.php" class="btn btn-danger btn-udelat" data-label="uzivatele">UDELAT</a>
+    <a href="maily.php" class="btn btn-danger btn-udelat" data-label="maily">UDELAT</a>
+    <a href="sablony.php" class="btn btn-danger btn-udelat" data-label="sablony">UDELAT</a>
+    <a href="hry.php" class="btn btn-danger btn-udelat" data-label="hry">UDELAT</a>
+    <a href="kalendar.php" class="btn btn-danger btn-udelat" data-label="kalendar">UDELAT</a>
+    <a href="texty.php" class="btn btn-danger btn-udelat" data-label="texty">UDELAT</a>
+
+    <a href="?export_ga=csv" class="btn-export">Export GA do CSV</a>
+</div>

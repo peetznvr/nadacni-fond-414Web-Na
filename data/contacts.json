@@ -1,0 +1,20 @@
+[
+    {
+        "id": 1,
+        "name": "Jan Novák",
+        "email": "jan.novak@example.com",
+        "phone": "+420 123 456 789",
+        "company": "ABC s.r.o.",
+        "created": "2025-10-11T12:40:49+02:00",
+        "updated": "2025-10-11T12:40:49+02:00"
+    },
+    {
+        "id": 2,
+        "name": "Marie Svobodová",
+        "email": "marie.svobodova@example.com",
+        "phone": "+420 987 654 321",
+        "company": "XYZ a.s.",
+        "created": "2025-10-11T12:40:49+02:00",
+        "updated": "2025-10-11T12:40:49+02:00"
+    }
+]

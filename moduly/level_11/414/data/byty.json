@@ -1,0 +1,74 @@
+[
+    {
+        "id": 1,
+        "cislo_bytu": 1,
+        "podlazi": 1,
+        "rozloha": 79,
+        "vlastnik_id": 1,
+        "stav": "vlastnictvi"
+    },
+    {
+        "id": 2,
+        "cislo_bytu": 2,
+        "podlazi": 1,
+        "rozloha": 46,
+        "vlastnik_id": 2,
+        "stav": "vlastnictvi"
+    },
+    {
+        "id": 3,
+        "cislo_bytu": 3,
+        "podlazi": 1,
+        "rozloha": 81,
+        "vlastnik_id": 3,
+        "stav": "vlastnictvi"
+    },
+    {
+        "id": 4,
+        "cislo_bytu": 4,
+        "podlazi": 2,
+        "rozloha": 64,
+        "vlastnik_id": 4,
+        "stav": "vlastnictvi"
+    },
+    {
+        "id": 5,
+        "cislo_bytu": 5,
+        "podlazi": 2,
+        "rozloha": 50,
+        "vlastnik_id": 5,
+        "stav": "vlastnictvi"
+    },
+    {
+        "id": 6,
+        "cislo_bytu": 6,
+        "podlazi": 2,
+        "rozloha": 57,
+        "vlastnik_id": 6,
+        "stav": "vlastnictvi"
+    },
+    {
+        "id": 7,
+        "cislo_bytu": 7,
+        "podlazi": 3,
+        "rozloha": 70,
+        "vlastnik_id": 7,
+        "stav": "vlastnictvi"
+    },
+    {
+        "id": 8,
+        "cislo_bytu": 8,
+        "podlazi": 3,
+        "rozloha": 55,
+        "vlastnik_id": 8,
+        "stav": "vlastnictvi"
+    },
+    {
+        "id": 9,
+        "cislo_bytu": 9,
+        "podlazi": 3,
+        "rozloha": 78,
+        "vlastnik_id": 9,
+        "stav": "vlastnictvi"
+    }
+]

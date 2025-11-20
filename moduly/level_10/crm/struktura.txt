@@ -1,0 +1,15 @@
+/www/moduly/level_10/crm/
+├── css.css
+├── update_crm.php          ← spustíš jednou
+├── index.php               ← vyhledávání, stránkování
+├── detail.php              ← historie, kalendář
+├── pridat.php
+├── upravit.php
+├── smazat.php
+├── export_csv.php
+├── hromadny_email.php      ← nový: náhled, přílohy
+├── upozorneni_schuzek.php  ← automatické notifikace
+├── sms_utils.php           ← SMS přes Forpsi
+├── google_calendar.php     ← integrace s Google
+├── setup_google.php        ← autorizace Google
+└── README.md               ← návod

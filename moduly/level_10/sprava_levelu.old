@@ -1,0 +1,96 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['auth']) || $_SESSION['auth'] !== true) {
+    header('Location: prihlaseni.php');
+    exit;
+}
+
+if (!isset($_SESSION['level']) || $_SESSION['level'] < 10) {
+    header('Location: profil.php?error=Nejsou Vám povolená administrátorská práva.');
+    exit;
+}
+
+$host = 'a066um.forpsi.com';
+$user = 'f191643';
+$pass = 'hrG@cv7v';
+$db   = 'f191643';
+
+try {
+    $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    ]);
+} catch (PDOException $e) {
+    die('<p style="color:red;">❌ Chyba připojení k databázi.</p>');
+}
+
+$success = '';
+$error = '';
+
+if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action']) && $_POST['action'] === 'edit_levely') {
+    for ($i = 0; $i <= 10; $i++) {
+        $nazev = trim($_POST["level_nazev_{$i}"] ?? '');
+        $popis = trim($_POST["level_popis_{$i}"] ?? '');
+
+        $stmt = $pdo->prepare("UPDATE uzivatele SET level_popis = ? WHERE level = ?");
+        $stmt->execute([$popis, $i]);
+
+        // Aktualizujeme i v admin_modules
+        $stmt = $pdo->prepare("UPDATE admin_modules SET description = ? WHERE slug = 'sprava_levelu'");
+        $stmt->execute(["Názvy a popisy úrovní zapojení"]);
+    }
+    $success = "Názvy a popisy levelů byly aktualizovány.";
+}
+
+$stmt = $pdo->query("SELECT DISTINCT level, level_popis FROM uzivatele WHERE level BETWEEN 0 AND 10 ORDER BY level");
+$levels = [];
+while ($row = $stmt->fetch()) {
+    $levels[$row['level']] = $row['level_popis'] ?? '';
+}
+?>
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Levely — Nadační fond 414</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 30px; font-family: 'Inter', sans-serif; background-color: #121212; color: #e0e0e0; }
+        h1 { color: #ffffff; margin: 0 0 30px; font-size: 28px; font-weight: 600; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .message { padding: 12px; border-radius: 6px; margin: 20px 0; font-weight: 500; background: #1a3a2a; color: #a0e0a0; border: 1px solid #2a5a3a; }
+        .error { padding: 12px; border-radius: 6px; margin: 20px 0; font-weight: 500; background: #3a1a1a; color: #e0a0a0; border: 1px solid #5a2a2a; }
+        table { width: 100%; border-collapse: collapse; background: #1e1e1e; border-radius: 8px; margin: 20px 0; overflow: hidden; border: 1px solid #333; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #333; }
+        th { background: #2a2a2a; font-weight: 600; color: #ffffff; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { font-size: 14px; color: #cccccc; }
+        tr:hover { background-color: #2d2d2d; }
+        input[type="text"] { width: 100%; padding: 6px; background: #2a2a2a; border: 1px solid #444; color: #e0e0e0; border-radius: 3px; box-sizing: border-box; }
+        input[type="text"]:focus { outline: none; border-color: #3498db; }
+        .btn-save-full { background: #2ecc71; color: white; padding: 8px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 600; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>Správa levelů</h1>
+    <?php if ($success): ?><div class="message"><?= htmlspecialchars($success) ?></div><?php endif; ?>
+    <?php if ($error): ?><div class="error"><?= htmlspecialchars($error) ?></div><?php endif; ?>
+    <form method="POST">
+        <input type="hidden" name="action" value="edit_levely">
+        <table>
+            <thead><tr><th>Level</th><th>Název</th><th>Popis</th></tr></thead>
+            <tbody>
+                <?php for ($i = 0; $i <= 10; $i++): ?>
+                    <tr>
+                        <td>Level <?= $i ?></td>
+                        <td><input type="text" name="level_nazev_<?= $i ?>" value="<?= htmlspecialchars("Level $i") ?>" readonly></td>
+                        <td><input type="text" name="level_popis_<?= $i ?>" value="<?= htmlspecialchars($levels[$i] ?? '') ?>"></td>
+                    </tr>
+                <?php endfor; ?>
+            </tbody>
+        </table>
+        <button type="submit" class="btn-save-full">Uložit levely</button>
+    </form>
+    <p><a href="pristupova_prava.php">→ Správa přístupových práv</a></p>
+</body>
+</html>

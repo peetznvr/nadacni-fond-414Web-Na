@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHORT INFLACE KALKULAČKA - NEMOVITOSTI S PÁKOU</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: #121212;
+        color: #00ff9d;
+        font-family: 'Courier New', monospace;
+        padding: 20px;
+        line-height: 1.6;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    h1 {
+        text-align: center;
+        color: #00f3ff;
+        font-size: 2em;
+        margin-bottom: 30px;
+        text-shadow: 0 0 10px #00f3ff;
+    }
+
+    .input-section {
+        background-color: #1a1a1a;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid #00f3ff;
+    }
+
+    .input-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    label {
+        color: #00f3ff;
+        margin-bottom: 5px;
+        font-size: 0.9em;
+    }
+
+    input, select {
+        background-color: #0a0a0a;
+        color: #00ff9d;
+        border: 1px solid #00ff9d;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+    }
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: #00f3ff;
+        box-shadow: 0 0 5px #00f3ff;
+    }
+
+    .table-container {
+        border: 2px solid #00f3ff;
+        border-radius: 8px;
+        margin: 20px 0;
+        overflow: hidden;
+        background-color: #1a1a1a;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85em;
+    }
+
+    th {
+        background-color: #0a0a0a;
+        color: #00f3ff;
+        padding: 12px 8px;
+        text-align: left;
+        border-bottom: 1px solid #00f3ff;
+        position: sticky;
+        top: 0;
+    }
+
+    td {
+        padding: 8px;
+        border-bottom: 1px solid #333;
+        text-align: right;
+    }
+
+    tr:nth-child(even) {
+        background-color: #1a1a1a;
+    }
+
+    tr:nth-child(odd) {
+        background-color: #151515;
+    }
+
+    tr:hover {
+        background-color: #2a2a2a;
+    }
+
+    .year-col {
+        text-align: left;
+        color: #00f3ff;
+        font-weight: bold;
+    }
+
+    .summary-section {
+        background-color: #0a0a0a;
+        border: 2px solid #00ff9d;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 30px;
+        text-align: center;
+    }
+
+    .summary-section h2 {
+        color: #00ff9d;
+        margin-bottom: 15px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .summary-item {
+        background-color: #1a1a1a;
+        padding: 15px;
+        border-radius: 4px;
+        border: 1px solid #00f3ff;
+    }
+
+    .summary-label {
+        color: #00f3ff;
+        font-size: 0.9em;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        color: #00ff9d;
+        font-size: 1.5em;
+        font-weight: bold;
+    }
+
+    .highlight {
+        color: #00ff9d;
+        font-weight: bold;
+    }
+
+    .negative {
+        color: #ff0040;
+    }
+
+    .positive {
+        color: #00ff9d;
+    }
+
+    .info-text {
+        color: #888;
+        font-size: 0.8em;
+        margin-top: 5px;
+    }
+
+    @media (max-width: 768px) {
+        .input-grid {
+            grid-template-columns: 1fr;
+        }
+        table {
+            font-size: 0.75em;
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 SHORT INFLACE KALKULAČKA 🔥<br>NEMOVITOSTI S 80% LTV PÁKOU</h1>
+
+        <div class="input-section">
+            <h2 style="color: #00f3ff; margin-bottom: 15px;">📊 VSTUPNÍ PARAMETRY</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="initial_property_value">Počáteční hodnota nemovitosti (Kč)</label>
+                    <input type="number" id="initial_property_value" value="10000000" min="1000000" max="100000000" step="100000">
+                </div>
+                <div class="input-group">
+                    <label for="ltv_ratio">LTV Pákový poměr (%)</label>
+                    <input type="number" id="ltv_ratio" value="80" min="50" max="90" step="5">
+                </div>
+                <div class="input-group">
+                    <label for="fixed_interest_rate">Fixní úrok p.a. (%)</label>
+                    <input type="number" id="fixed_interest_rate" value="4.5" min="2" max="10" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="annual_inflation">Roční inflace (%)</label>
+                    <input type="number" id="annual_inflation" value="6" min="3" max="15" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="rent_yield">Nájemní výnos (%)</label>
+                    <input type="number" id="rent_yield" value="5" min="3" max="8" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="rent_growth">Nad-inflační růst nájmů (%)</label>
+                    <input type="number" id="rent_growth" value="1" min="0" max="5" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="occupancy_rate">Obsazenost (%)</label>
+                    <input type="number" id="occupancy_rate" value="95" min="70" max="100" step="1">
+                </div>
+                <div class="input-group">
+                    <label for="horizon_years">Horizont (roky)</label>
+                    <input type="number" id="horizon_years" value="20" min="10" max="30" step="1">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h2 style="color: #00f3ff; padding: 10px;">📈 TABULKA 1: VÝVOJ HODNOTY A DLUHU</h2>
+            <table id="table1">
+                <thead>
+                    <tr>
+                        <th class="year-col">Rok</th>
+                        <th>Hodnota nemovitosti (Kč)</th>
+                        <th>Nominální dluh (Kč)</th>
+                        <th>Reálná hodnota dluhu (Kč)</th>
+                        <th>Čistý majetek (Kč)</th>
+                        <th>Reálný majetek (Kč)</th>
+                    </tr>
+                </thead>
+                <tbody id="table1-body">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <h2 style="color: #00f3ff; padding: 10px;">💰 TABULKA 2: CASHFLOW ANALÝZA</h2>
+            <table id="table2">
+                <thead>
+                    <tr>
+                        <th class="year-col">Rok</th>
+                        <th>Teoretický nájem (Kč)</th>
+                        <th>Skutečný nájem (Kč)</th>
+                        <th>Roční splátka (Kč)</th>
+                        <th>Čistý cashflow (Kč)</th>
+                        <th>Kumulativní cashflow (Kč)</th>
+                    </tr>
+                </thead>
+                <tbody id="table2-body">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <h2 style="color: #00f3ff; padding: 10px;">🎯 TABULKA 3: ROI A VÝKONNOST</h2>
+            <table id="table3">
+                <thead>
+                    <tr>
+                        <th class="year-col">Rok</th>
+                        <th>Nominální ROI (%)</th>
+                        <th>Reálná ROI (%)</th>
+                        <th>ROE (%)</th>
+                        <th>Inflační arbitráž (Kč)</th>
+                    </tr>
+                </thead>
+                <tbody id="table3-body">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary-section">
+            <h2 style="color: #00ff9d; font-size: 2em;">💎 SHRNUTÍ 20LETÉ STRATEGIE</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">Reálná návratnost kapitálu</div>
+                    <div class="summary-value" id="total-real-roi">0 %</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Průměrný roční reálný výnos</div>
+                    <div class="summary-value" id="annual-real-return">0 % p.a.</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Čistý majetek po 20 letech</div>
+                    <div class="summary-value" id="final-equity">0 Kč</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Inflační zisk z dluhu</div>
+                    <div class="summary-value" id="inflation-gain">0 Kč</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Kumulativní cashflow</div>
+                    <div class="summary-value" id="total-cashflow">0 Kč</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+// Hlavní výpočetní funkce
+function formatNumber(num, decimals = 0) {
+    if (num === 0) return '0';
+    const sign = num < 0 ? '-' : '';
+    const absNum = Math.abs(num);
+    const fixed = absNum.toFixed(decimals);
+    const parts = fixed.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return sign + parts.join(',');
+}
+
+function calculateLoanPayment(principal, rate, years) {
+    const monthlyRate = rate / 100 / 12;
+    const numPayments = years * 12;
+    if (monthlyRate === 0) return principal / numPayments;
+    const payment = principal * monthlyRate * Math.pow(1 + monthlyRate, numPayments) / 
+                    (Math.pow(1 + monthlyRate, numPayments) - 1);
+    return payment;
+}
+
+function updateCalculations() {
+    // Načtení hodnot
+    const initialPropertyValue = parseFloat(document.getElementById('initial_property_value').value);
+    const ltvRatio = parseFloat(document.getElementById('ltv_ratio').value) / 100;
+    const fixedInterestRate = parseFloat(document.getElementById('fixed_interest_rate').value);
+    const annualInflation = parseFloat(document.getElementById('annual_inflation').value) / 100;
+    const rentYield = parseFloat(document.getElementById('rent_yield').value) / 100;
+    const rentGrowth = parseFloat(document.getElementById('rent_growth').value) / 100;
+    const occupancyRate = parseFloat(document.getElementById('occupancy_rate').value) / 100;
+    const horizonYears = parseInt(document.getElementById('horizon_years').value);
+
+    // Výpočty
+    const loanAmount = initialPropertyValue * ltvRatio;
+    const equity = initialPropertyValue * (1 - ltvRatio);
+    const monthlyPayment = calculateLoanPayment(loanAmount, fixedInterestRate, horizonYears);
+    const annualPayment = monthlyPayment * 12;
+    const initialRent = initialPropertyValue * rentYield;
+
+    // Inicializace tabulek
+    let table1Body = document.getElementById('table1-body');
+    let table2Body = document.getElementById('table2-body');
+    let table3Body = document.getElementById('table3-body');
+    
+    table1Body.innerHTML = '';
+    table2Body.innerHTML = '';
+    table3Body.innerHTML = '';
+
+    let cumulativeCashflow = 0;
+
+    // Výpočty pro každý rok
+    for (let year = 0; year <= horizonYears; year++) {
+        const inflationFactor = Math.pow(1 + annualInflation, year);
+        const rentGrowthFactor = Math.pow(1 + annualInflation + rentGrowth, year);
+        
+        // Tabulka 1: Hodnoty
+        const propertyValue = initialPropertyValue * inflationFactor;
+        const realLoanValue = loanAmount / inflationFactor;
+        const nominalEquity = propertyValue - loanAmount;
+        const realEquity = nominalEquity / inflationFactor;
+        
+        // Tabulka 2: Cashflow
+        const theoreticalRent = initialRent * rentGrowthFactor;
+        const actualRent = theoreticalRent * occupancyRate;
+        const netCashflow = actualRent - annualPayment;
+        cumulativeCashflow += netCashflow;
+        
+        // Tabulka 3: ROI
+        const nominalROI = year > 0 ? ((nominalEquity - equity) / equity * 100) : 0;
+        const realROI = year > 0 ? ((realEquity - equity) / equity * 100) : 0;
+        const roe = year > 0 ? (netCashflow / equity * 100) : 0;
+        const inflationArbitrage = loanAmount - realLoanValue;
+
+        // Vytvoření řádků
+        if (year % 1 === 0 || year === 0 || year === horizonYears) {
+            // Tabulka 1
+            const row1 = document.createElement('tr');
+            row1.innerHTML = `
+                <td class="year-col">${year}</td>
+                <td>${formatNumber(propertyValue, 0)}</td>
+                <td>${formatNumber(loanAmount, 0)}</td>
+                <td>${formatNumber(realLoanValue, 0)}</td>
+                <td class="${nominalEquity > 0 ? 'positive' : 'negative'}">${formatNumber(nominalEquity, 0)}</td>
+                <td class="${realEquity > 0 ? 'positive' : 'negative'}">${formatNumber(realEquity, 0)}</td>
+            `;
+            table1Body.appendChild(row1);
+
+            // Tabulka 2
+            const row2 = document.createElement('tr');
+            row2.innerHTML = `
+                <td class="year-col">${year}</td>
+                <td>${formatNumber(theoreticalRent, 0)}</td>
+                <td>${formatNumber(actualRent, 0)}</td>
+                <td class="negative">${formatNumber(annualPayment, 0)}</td>
+                <td class="${netCashflow >= 0 ? 'positive' : 'negative'}">${formatNumber(netCashflow, 0)}</td>
+                <td class="${cumulativeCashflow >= 0 ? 'positive' : 'negative'}">${formatNumber(cumulativeCashflow, 0)}</td>
+            `;
+            table2Body.appendChild(row2);
+
+            // Tabulka 3
+            const row3 = document.createElement('tr');
+            row3.innerHTML = `
+                <td class="year-col">${year}</td>
+                <td class="highlight">${nominalROI.toFixed(1)} %</td>
+                <td class="highlight">${realROI.toFixed(1)} %</td>
+                <td>${roe.toFixed(1)} %</td>
+                <td class="positive">+${formatNumber(inflationArbitrage, 0)}</td>
+            `;
+            table3Body.appendChild(row3);
+        }
+    }
+
+    // Finální výpočty pro shrnutí
+    const finalInflationFactor = Math.pow(1 + annualInflation, horizonYears);
+    const finalPropertyValue = initialPropertyValue * finalInflationFactor;
+    const finalRealLoanValue = loanAmount / finalInflationFactor;
+    const finalNominalEquity = finalPropertyValue - loanAmount;
+    const finalRealEquity = finalNominalEquity / finalInflationFactor;
+    
+    const totalRealROI = (finalRealEquity - equity) / equity * 100;
+    const annualizedRealReturn = (Math.pow(finalRealEquity / equity, 1 / horizonYears) - 1) * 100;
+    const totalInflationGain = loanAmount - finalRealLoanValue;
+
+    // Aktualizace shrnutí
+    document.getElementById('total-real-roi').innerHTML = `${totalRealROI.toFixed(0)} %`;
+    document.getElementById('annual-real-return').innerHTML = `${annualizedRealReturn.toFixed(1)} % p.a.`;
+    document.getElementById('final-equity').innerHTML = `${formatNumber(finalRealEquity, 0)} Kč`;
+    document.getElementById('inflation-gain').innerHTML = `+${formatNumber(totalInflationGain, 0)} Kč`;
+    document.getElementById('total-cashflow').innerHTML = `${formatNumber(cumulativeCashflow, 0)} Kč`;
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('input');
+    inputs.forEach(input => {
+        input.addEventListener('input', updateCalculations);
+    });
+    
+    // Počáteční výpočet
+    updateCalculations();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+[
+    {
+        "id": 1,
+        "jmeno": "Jan Novák",
+        "email": "najemnik1@example.com",
+        "telefon": "+420 454724112",
+        "adresa_trvala": "Ulice 1, Město"
+    },
+    {
+        "id": 2,
+        "jmeno": "Marie Svobodová",
+        "email": "najemnik2@example.com",
+        "telefon": "+420 330851991",
+        "adresa_trvala": "Ulice 2, Město"
+    },
+    {
+        "id": 3,
+        "jmeno": "Petr Dvořák",
+        "email": "najemnik3@example.com",
+        "telefon": "+420 600083371",
+        "adresa_trvala": "Ulice 3, Město"
+    },
+    {
+        "id": 4,
+        "jmeno": "Tereza Černá",
+        "email": "najemnik4@example.com",
+        "telefon": "+420 880181069",
+        "adresa_trvala": "Ulice 4, Město"
+    },
+    {
+        "id": 5,
+        "jmeno": "Lukáš Procházka",
+        "email": "najemnik5@example.com",
+        "telefon": "+420 224261538",
+        "adresa_trvala": "Ulice 5, Město"
+    }
+]

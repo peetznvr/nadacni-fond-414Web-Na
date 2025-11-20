@@ -1,0 +1,52 @@
+[
+    {
+        "id": 1,
+        "byt_id": 1,
+        "najemnik_id": 1,
+        "najemne_mesicne": 9050,
+        "pokuta_ukonceni": 27150,
+        "datum_od": "2024-10-11",
+        "datum_do": "2026-09-11",
+        "stav": "aktivni"
+    },
+    {
+        "id": 2,
+        "byt_id": 2,
+        "najemnik_id": 2,
+        "najemne_mesicne": 14048,
+        "pokuta_ukonceni": 42144,
+        "datum_od": "2024-10-11",
+        "datum_do": "2026-09-11",
+        "stav": "aktivni"
+    },
+    {
+        "id": 3,
+        "byt_id": 3,
+        "najemnik_id": 3,
+        "najemne_mesicne": 12152,
+        "pokuta_ukonceni": 36456,
+        "datum_od": "2024-10-11",
+        "datum_do": "2026-09-11",
+        "stav": "aktivni"
+    },
+    {
+        "id": 4,
+        "byt_id": 4,
+        "najemnik_id": 4,
+        "najemne_mesicne": 10776,
+        "pokuta_ukonceni": 32328,
+        "datum_od": "2024-10-11",
+        "datum_do": "2026-09-11",
+        "stav": "aktivni"
+    },
+    {
+        "id": 5,
+        "byt_id": 5,
+        "najemnik_id": 5,
+        "najemne_mesicne": 13102,
+        "pokuta_ukonceni": 39306,
+        "datum_od": "2024-10-11",
+        "datum_do": "2026-09-11",
+        "stav": "aktivni"
+    }
+]

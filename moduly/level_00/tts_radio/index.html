@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Živé zprávy – nastavení</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
+    label { display: block; margin: 8px 0; }
+    button { margin-top: 20px; padding: 10px 20px; font-size: 16px; }
+    .tts-toggle {
+      margin-top: 20px;
+      padding: 12px;
+      background: #f0f0f0;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Živé zprávy – nastavení</h2>
+
+  <div id="sources"></div>
+
+  <div class="tts-toggle">
+    <label>
+      <input type="checkbox" id="ttsToggle"> Přehrávat nové zprávy hlasem (TTS)
+    </label>
+  </div>
+
+  <button onclick="saveConfig()">Uložit nastavení</button>
+
+  <script>
+    let sources = {};
+    let ttsEnabled = false;
+
+    // Načti sources.json a config.json
+    async function loadConfig() {
+      const [sourcesRes, configRes] = await Promise.all([
+        fetch('sources.json'),
+        fetch('config.json')
+      ]);
+
+      const sourcesData = await sourcesRes.json();
+      sources = sourcesData;
+
+      let config = {};
+      if (configRes.ok) {
+        config = await configRes.json();
+      } else {
+        // Pokud config.json neexistuje, vytvoř výchozí
+        config = {
+          sources: {},
+          tts_enabled: true
+        };
+        for (const key in sources) {
+          config.sources[key] = true; // nebo false, dle preference
+        }
+      }
+
+      renderUI(config);
+    }
+
+    function renderUI(config) {
+      const container = document.getElementById('sources');
+      container.innerHTML = '<h3>Zdroje zpráv:</h3>';
+
+      for (const name in sources) {
+        const isChecked = config.sources[name] ?? false;
+        const label = document.createElement('label');
+        label.innerHTML = `
+          <input type="checkbox" data-source="${name}" ${isChecked ? 'checked' : ''}>
+          ${name}
+        `;
+        container.appendChild(label);
+      }
+
+      document.getElementById('ttsToggle').checked = !!config.tts_enabled;
+    }
+
+    function saveConfig() {
+      const checkboxes = document.querySelectorAll('input[data-source]');
+      const newSources = {};
+      checkboxes.forEach(cb => {
+        newSources[cb.dataset.source] = cb.checked;
+      });
+
+      const tts = document.getElementById('ttsToggle').checked;
+
+      fetch('save_config.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sources: newSources, tts_enabled: tts })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert('Nastavení uloženo!');
+        } else {
+          alert('Chyba: ' + (data.error || 'neznámá'));
+        }
+      })
+      .catch(err => {
+        alert('Nepodařilo se uložit: ' + err.message);
+      });
+    }
+
+    // Načti při startu
+    loadConfig();
+  </script>
+
+</body>
+</html>

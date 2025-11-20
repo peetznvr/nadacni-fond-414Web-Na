@@ -1,0 +1,133 @@
+/* editor.css – Styly pro jednoduchý TXT editor */
+
+/* Hlavní nastavení stránky */
+body {
+    background: #121212;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    padding: 20px;
+    line-height: 1.5;
+}
+
+/* Ohraničení hlavního obsahu */
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Styly pro nadpis */
+h2 {
+    color: #4EC9B0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+h2 i {
+    font-size: 24px;
+}
+
+/* Společné styly pro vstupní prvky */
+select,
+textarea,
+button,
+input[type="checkbox"],
+input[type="text"] {
+    background: #2d2d2d;
+    color: #e0e0e0;
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 14px;
+}
+
+/* Zaškrtávací pole – trochu zvětšené */
+input[type="checkbox"] {
+    width: auto;
+    height: auto;
+    margin: 0 6px 0 0;
+    transform: scale(1.2);
+}
+
+/* Štítek u zaškrtávacího pole */
+label.checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 15px;
+    font-size: 14px;
+}
+
+/* Řádek s prvky (např. výběr souboru + checkboxy) */
+.form-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.form-row label {
+    margin-right: 10px;
+    white-space: nowrap;
+}
+
+.form-row select {
+    flex: 1;
+}
+
+/* Tlačítko pro vytvoření nového souboru */
+.btn-create {
+    background: #FFD700;
+    color: #000;
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-create:hover {
+    background: #FFC107;
+}
+
+/* Akce pod editorem (uložit, smazat) */
+.editor-actions {
+    margin-top: 10px;
+}
+
+/* Textová oblast pro úpravu obsahu */
+textarea {
+    width: 100%;
+    height: 400px;
+    font-family: monospace;
+    font-size: 14px;
+    margin-top: 10px;
+    padding: 12px;
+    resize: vertical;
+    background: #1e1e1e;
+    border: 1px solid #3a3a3a;
+}
+
+/* Chybová nebo informační zpráva */
+.message {
+    background: #333;
+    color: #ff6b6b;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+/* Tlačítko pro smazání – červené */
+.btn-delete {
+    background: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    margin-left: 10px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.btn-delete:hover {
+    background: #ff1a1a;
+}

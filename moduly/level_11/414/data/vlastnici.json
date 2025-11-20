@@ -1,0 +1,65 @@
+[
+    {
+        "id": 1,
+        "jmeno": "Vlastník 1",
+        "email": "vlastnik1@example.com",
+        "telefon": "+420 660028244",
+        "adresa_trvala": "Ulice 1, Město"
+    },
+    {
+        "id": 2,
+        "jmeno": "Vlastník 2",
+        "email": "vlastnik2@example.com",
+        "telefon": "+420 519853267",
+        "adresa_trvala": "Ulice 2, Město"
+    },
+    {
+        "id": 3,
+        "jmeno": "Vlastník 3",
+        "email": "vlastnik3@example.com",
+        "telefon": "+420 886986222",
+        "adresa_trvala": "Ulice 3, Město"
+    },
+    {
+        "id": 4,
+        "jmeno": "Vlastník 4",
+        "email": "vlastnik4@example.com",
+        "telefon": "+420 362739857",
+        "adresa_trvala": "Ulice 4, Město"
+    },
+    {
+        "id": 5,
+        "jmeno": "Vlastník 5",
+        "email": "vlastnik5@example.com",
+        "telefon": "+420 659712108",
+        "adresa_trvala": "Ulice 5, Město"
+    },
+    {
+        "id": 6,
+        "jmeno": "Vlastník 6",
+        "email": "vlastnik6@example.com",
+        "telefon": "+420 555349410",
+        "adresa_trvala": "Ulice 6, Město"
+    },
+    {
+        "id": 7,
+        "jmeno": "Vlastník 7",
+        "email": "vlastnik7@example.com",
+        "telefon": "+420 487611486",
+        "adresa_trvala": "Ulice 7, Město"
+    },
+    {
+        "id": 8,
+        "jmeno": "Vlastník 8",
+        "email": "vlastnik8@example.com",
+        "telefon": "+420 229351059",
+        "adresa_trvala": "Ulice 8, Město"
+    },
+    {
+        "id": 9,
+        "jmeno": "Vlastník 9",
+        "email": "vlastnik9@example.com",
+        "telefon": "+420 662637605",
+        "adresa_trvala": "Ulice 9, Město"
+    }
+]

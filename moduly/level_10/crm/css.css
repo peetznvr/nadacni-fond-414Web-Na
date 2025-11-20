@@ -1,0 +1,119 @@
+body {
+    background-color: #1e1e1e;
+    color: #d4d4d4;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 12px;
+    line-height: 1.1;
+    margin: 10px;
+    padding: 10px;
+}
+
+pre.output {
+    background-color: #1e1e1e;
+    color: #d4d4d4;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.1;
+    white-space: pre;
+    border: none;
+    padding: 0;
+    margin: 0;
+    overflow-x: auto;
+}
+
+input, select, textarea {
+    background-color: #2d2d2d;
+    color: #d4d4d4;
+    border: 1px solid #3c3c3c;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 2px 4px;
+    margin: 2px 0;
+}
+
+strong {
+    color: #569cd6;
+    font-weight: bold;
+}
+
+.alert {
+    padding: 8px;
+    margin: 8px 0;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.1;
+}
+
+.alert-warning { background: #ffcc00; color: #000; }
+.alert-success { background: #28a745; color: white; }
+.alert-danger { background: #dc3545; color: white; }
+.alert-info { background: #17a2b8; color: white; }
+
+.btn {
+    display: inline-block;
+    padding: 4px 8px;
+    margin: 2px 4px 2px 0;
+    text-decoration: none;
+    border-radius: 4px;
+    color: #d4d4d4;
+    font-weight: bold;
+    font-size: 12px;
+    line-height: 1.1;
+    border: 1px solid #3c3c3c;
+}
+
+.btn-blue { background: #007bff; color: white; }
+.btn-purple { background: #6f42c1; color: white; }
+.btn-green { background: #28a745; color: white; }
+.btn-danger { background: #dc3545; color: white; }
+
+.karta {
+    padding: 8px;
+    background: #2d2d2d;
+    border: 1px solid #3c3c3c;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    line-height: 1.1;
+}
+
+.karta.dulezity { border-left: 4px solid gold; }
+.karta.neaktivni { border-left: 4px solid #ff6b35; }
+
+.stats {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0;
+    font-size: 12px;
+}
+
+.stat-box {
+    background: #2d2d2d;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid #3c3c3c;
+}
+
+.pagination a {
+    margin: 0 2px;
+    padding: 2px 4px;
+    border: 1px solid #3c3c3c;
+    background: #2d2d2d;
+    color: #d4d4d4;
+    text-decoration: none;
+}
+
+.filters {
+    background: #2d2d2d;
+    padding: 8px;
+    border-radius: 4px;
+    margin: 8px 0;
+    border: 1px solid #3c3c3c;
+}
+
+.interakce, .akce {
+    background: #2d2d2d;
+    padding: 4px;
+    margin: 2px 0;
+    border-radius: 4px;
+    border: 1px solid #3c3c3c;
+}

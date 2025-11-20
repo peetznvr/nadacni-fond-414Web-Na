@@ -1,0 +1,247 @@
+/* Základní proměnné pro tmavý režim – černá/šedá */
+:root {
+    /* Světlý režim – ponecháme pro případ přepnutí */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --text-primary: #212529;
+    --text-secondary: #6c757d;
+    --border-color: #dee2e6;
+    --card-bg: #ffffff;
+    --button-bg: #0d6efd;
+    --button-text: #ffffff;
+}
+
+body.dark-mode {
+    --bg-primary: #000000;            /* Černá pozadí */
+    --bg-secondary: #121212;          /* Tmavě šedá pro panely */
+    --text-primary: #f0f0f0;          /* Světle šedá bílá */
+    --text-secondary: #aaaaaa;        /* Šedá pro sekundární text */
+    --border-color: #333333;          /* Tmavě šedý okraj */
+    --card-bg: #1a1a1a;               /* Mírně světlejší než pozadí */
+    --button-bg: #333333;             /* Šedá tlačítka */
+    --button-text: #f0f0f0;
+}
+
+/* Aplikace proměnných */
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Hlavní kontejner */
+.main-container {
+    display: flex;
+    min-height: calc(100vh - 80px); /* předpokládá footer ~40px + header ~40px */
+}
+
+/* Panely */
+.panel {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    padding: 12px; /* bylo 20px → zmenšeno */
+    width: 140px;  /* mírně užší */
+    box-shadow: 2px 0 5px rgba(0,0,0,0.2);
+    overflow-y: auto;
+    font-size: 0.88em; /* menší text */
+}
+
+.right-panel {
+    box-shadow: -2px 0 5px rgba(0,0,0,0.2);
+}
+
+/* Obsah */
+.main-content {
+    flex: 1;
+    padding: 14px; /* bylo 20px */
+    background-color: var(--bg-primary);
+    font-size: 0.92em;
+}
+
+/* Karty */
+.profile-card,
+.module-item {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px; /* bylo 8px */
+    padding: 12px; /* bylo 16px */
+    margin-bottom: 12px; /* bylo 16px */
+}
+
+/* Tlačítka – ZMENŠENO O ~40% */
+.btn {
+    display: inline-block;
+    background-color: var(--button-bg);
+    color: var(--button-text);
+    padding: 5px 10px; /* bylo 8px 16px → -38% výška, -38% šířka */
+    margin: 2px; /* bylo 4px */
+    text-decoration: none;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    transition: background-color 0.2s;
+    font-size: 0.84em; /* mírně menší text */
+    line-height: 1.3;
+}
+
+.btn:hover {
+    background-color: #444444;
+}
+
+.btn-blue { background-color: var(--button-bg); }
+.btn-purple { background-color: #444444; }
+
+/* Avatar */
+.avatar {
+    width: 48px; /* bylo 60px → -20% */
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 19px; /* bylo 24px */
+    color: var(--text-primary);
+}
+
+.user-avatar {
+    width: 32px; /* bylo 40px */
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--bg-secondary);
+}
+
+.fallback {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+/* Navigace – zmenšeno */
+.nav-item,
+.tool-item {
+    display: block;
+    padding: 5px 0; /* bylo 8px 0 → -38% */
+    color: var(--text-primary);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.88em;
+}
+
+.nav-item:hover,
+.tool-item:hover {
+    color: #ffffff;
+}
+
+/* Titulky */
+.section-title {
+    color: var(--text-primary);
+    margin-top: 18px; /* bylo 24px */
+    margin-bottom: 10px; /* bylo 12px */
+    font-size: 1.1em; /* bylo 1.2em */
+}
+
+/* Footer */
+footer {
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 10px; /* bylo 12px */
+    font-size: 0.85em; /* bylo 0.9em */
+    border-top: 1px solid var(--border-color);
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 14px; /* bylo 20px */
+    height: 50px; /* bylo 60px */
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.95em;
+}
+
+.logo {
+    font-weight: bold;
+    font-size: 1.25em; /* bylo 1.4em */
+    color: var(--text-primary);
+}
+
+.toggle-theme {
+    background: none;
+    border: none;
+    font-size: 1.3em; /* bylo 1.4em */
+    cursor: pointer;
+    color: var(--text-primary);
+}
+
+.mobile-toggle {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.6em; /* bylo 1.8em */
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+/* Moduly grid – ZMENŠENO */
+.modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); /* bylo 140px */
+    gap: 8px; /* bylo 12px → -33% */
+    margin-top: 10px; /* bylo 12px */
+}
+
+.module-item {
+    text-align: center;
+    padding: 8px 6px; /* bylo 12px 8px → -33% */
+    font-size: 0.82em; /* bylo 0.9em */
+    border-radius: 5px;
+}
+
+/* Mobilní menu – aktivní */
+@media (max-width: 900px) {
+    .panel {
+        position: fixed;
+        left: -140px;
+        top: 50px;
+        height: calc(100vh - 50px);
+        z-index: 1000;
+        transition: left 0.3s;
+        width: 140px;
+        padding: 12px;
+    }
+
+    .panel.active {
+        left: 0;
+    }
+
+    .mobile-toggle {
+        display: block;
+    }
+
+    .main-content {
+        padding: 12px;
+    }
+
+    header {
+        height: 50px;
+        padding: 0 12px;
+    }
+}
+
+/* Badge (oznámení) */
+.badge {
+    background: #ffcc00;
+    color: #000;
+    font-size: 0.7em;
+    padding: 2px 5px;
+    border-radius: 10px;
+    margin-left: 5px;
+}

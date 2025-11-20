@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulaèka Expanze Portfolia (Extrémnì Kompaktní Tabulka)</title>
+    <style>
+        :root {
+            --color-bg: #282828;
+            --color-text: #ffebcd;
+            --color-border: #daa520;
+            --color-input-bg: #3a3a3a;
+            --color-hover-bg: #333333;
+            --color-header-bg: #1c1c1c;
+            --color-separator: #555555;
+            --color-highlight: #4caf50; 
+            --color-alert: #ff6347; 
+        }
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Consolas', 'Courier New', monospace;
+            padding: 10px;
+            line-height: 1.4;
+            margin: 0;
+            font-size: 0.9em;
+        }
+        h1 {
+            color: var(--color-border);
+            text-align: center;
+            margin: 15px 0 10px 0;
+            text-shadow: 0 0 5px rgba(218, 165, 32, 0.4);
+            font-size: 1.5em;
+        }
+        h2 {
+            color: var(--color-border);
+            border-bottom: 1px dashed var(--color-separator);
+            padding-bottom: 3px;
+            margin: 20px 0 10px 0;
+            font-size: 1.2em;
+        }
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+        
+        /* Layout Vstupù (Jednosloupec) */
+        .input-section {
+            padding: 10px 0;
+            margin-bottom: 10px;
+            border: none;
+            background: none;
+        }
+        .input-group {
+            display: block;
+            max-width: 400px; 
+            margin: 0 auto;
+        }
+        .input-item {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 5px;
+            border-bottom: 1px dotted var(--color-separator);
+        }
+        label {
+            margin-right: 15px;
+            color: var(--color-text);
+            font-size: 0.8em;
+            white-space: nowrap;
+            flex-shrink: 0; 
+        }
+        input[type="number"] {
+            background-color: var(--color-input-bg);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+            padding: 5px; 
+            border-radius: 2px;
+            font-size: 0.9em; 
+            text-align: right;
+            width: 120px; 
+            box-sizing: border-box;
+        }
+        .variable-number {
+            color: var(--color-border);
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        /* Styly pro tabulku - KOMPAKTNÍ ÚPRAVY */
+        .table-container {
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow-x: auto; 
+            box-shadow: 0 0 8px rgba(218, 165, 32, 0.2);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px; /* Sníženo pro maximální zúžení sloupcù */
+        }
+        th {
+            background-color: var(--color-header-bg);
+            color: var(--color-border);
+            padding: 1px; /* Sníženo polstrování */
+            text-align: center;
+            border-bottom: 1px solid var(--color-border);
+            font-size: 0.60em; /* Lehce zmenšené písmo */
+            line-height: 1.05; /* Klíè pro zhuštìní mezery mezi øádky v hlavièce */
+            white-space: normal; 
+            text-transform: uppercase;
+        }
+        td {
+            padding: 1px 2px; 
+            border-bottom: 1px solid var(--color-separator);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.7em; 
+            white-space: nowrap; 
+            line-height: 1.2;
+            text-align: right; 
+        }
+        tr:hover {
+            background-color: var(--color-hover-bg);
+        }
+        
+        /* Barevné styly */
+        .final-result {
+             font-size: 1.7em;
+             color: var(--color-highlight);
+             text-shadow: 0 0 8px var(--color-highlight);
+             margin-top: 10px;
+        }
+        .negative-value {
+            color: var(--color-alert);
+            text-shadow: 0 0 5px var(--color-alert);
+        }
+        .positive-value {
+            color: var(--color-highlight);
+            text-shadow: 0 0 5px var(--color-highlight);
+        }
+        .summary-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--color-input-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            text-align: center;
+            box-shadow: 0 0 8px rgba(218, 165, 32, 0.3);
+        }
+        .summary-title {
+            color: var(--color-border);
+            font-size: 0.85em; 
+            margin-bottom: 3px;
+        }
+        .legend {
+            margin-top: 10px;
+            font-size: 0.75em;
+            text-align: left;
+            padding: 0 10px;
+            color: #ccc;
+        }
+        .legend-item {
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>KALKULAÈKA EXPANZE PORTFOLIA (PROPORCIONÁLNÍ CF)</h1>
+        <div class="legend">
+            <div class="legend-item">**Pravidlo:** Nákup je možný, pokud: 1) Akontace je pokryta úsporami. 2) $CF$ z $11$ bytù je $\ge$ ($CF$ z $10$ bytù $\times 1.1$).</div>
+            <div class="legend-item">Pùvodní $CF$ ($10$ bytù) = Roèní Renta z $10$ bytù (bez nákladù a daní).</div>
+        </div>
+
+        <h2>VSTUPNÍ PROMÌNNÉ (VERTIKÁLNÍ SEZNAM)</h2>
+        <div class="input-section">
+            <div class="input-group">
+                <div class="input-item">
+                    <table border="0" width="100%" id="table1">
+						<tr>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+						</tr>
+						<tr>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+						</tr>
+						<tr>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+						</tr>
+						<tr>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+						</tr>
+						<tr>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+							<td>&nbsp;</td>
+						</tr>
+					</table>
+					<p>&nbsp;</div>
+                <div class="input-item">
+                    <label for="initial_monthly_rent"><span class="variable-number">2.</span> Poèáteèní Nájemné Mìsíèní (Kè/Byt)</label>
+                    <input type="number" id="initial_monthly_rent" value="10000" min="5000" step="1000" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="unit_price"><span class="variable-number">3.</span> Oèekávaná Cena 1 Nového Bytu (Kè)</label>
+                    <input type="number" id="unit_price" value="4000000" min="1000000" step="100000" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="annual_inflation"><span class="variable-number">4.</span> Prùmìrný Rùst Ceny Bytù A Nájmu p.a. (%)</label>
+                    <input type="number" id="annual_inflation" value="7.0" min="3.0" max="15.0" step="0.5" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="ltv_ratio"><span class="variable-number">5.</span> Páka na Nový Byt (LTV) (%)</label>
+                    <input type="number" id="ltv_ratio" value="80" min="50" max="90" step="5" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="fixed_interest_rate"><span class="variable-number">6.</span> Úrok p.a. na Novou Hypotéku (%)</label>
+                    <input type="number" id="fixed_interest_rate" value="4.5" min="2.0" max="10.0" step="0.1" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="loan_horizon_years"><span class="variable-number">7.</span> Splatnost Nové Hypotéky (Roky)</label>
+                    <input type="number" id="loan_horizon_years" value="20" min="10" max="30" step="1" oninput="calculate()">
+                </div>
+                <div class="input-item">
+                    <label for="horizon_years"><span class="variable-number">8.</span> Výpoètový Horizont (Roky)</label>
+                    <input type="number" id="horizon_years" value="15" min="5" max="30" step="1" oninput="calculate()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabulka: Vývoj akumulace a podmínek pro nákup -->
+        <h2>ROÈNÍ PØEHLED MOŽNOSTI AKVIZICE</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-year">R.</th>
+                        <!-- Extrémnì zúžené hlavièky -->
+                        <th class="col-price">Oèek.<br>Cena<br>$11.$ bytu</th>
+                        <th class="col-deposit">Požadovaná<br>Akontace<br>($1 - LTV$)</th>
+                        <th class="col-savings">Akumulované<br>Úspory<br>(z 10 bytù)</th>
+                        <th class="col-prev-cf">Pùvodní<br>CF<br>($10$ bytù)</th>
+                        <th class="col-target-cf">Cílové<br>CF<br>($\times 1.1$)</th>
+                        <th class="col-actual-cf">Oèekávané<br>CF<br>($11$ bytù<br>s Úvìrem)</th>
+                    </tr>
+                </thead>
+                <tbody id="merged_table_body">
+                    <!-- Data will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tabulka 3: Shrnutí ROI a Refinancování -->
+        <h2>SHRNUTÍ VÝSLEDKU AKVIZICE</h2>
+        <div class="summary-section" id="summary_results">
+            <!-- Summary will be inserted here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Formátuje èíslo s mezerami jako oddìlovaèi tisícù
+        function formatNumber(num) {
+            if (typeof num !== 'number' || isNaN(num) || num === Infinity) return 'N/A';
+            const sign = num < 0 ? '-' : '';
+            const absoluteNum = Math.abs(num);
+            return sign + absoluteNum.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0'); // Používáme pevnou mezeru
+        }
+
+        // Vypoèítá anuitní roèní splátku úvìru
+        function calculateAnnualPayment(loan_amount, annual_rate, total_years) {
+            const monthly_rate = annual_rate / 100 / 12;
+            const total_payments = total_years * 12;
+
+            if (monthly_rate === 0) {
+                return loan_amount / total_years;
+            }
+            
+            // Mìsíèní anuitní splátka
+            const monthly_payment = loan_amount * monthly_rate / (1 - Math.pow(1 + monthly_rate, -total_payments));
+            
+            return monthly_payment * 12; // Roèní splátka
+        }
+
+        // Hlavní funkce pro výpoèet
+        function calculate() {
+            // 1. Ètení vstupù
+            const initial_num_units = parseInt(document.getElementById('initial_num_units').value) || 10; 
+            const unit_price_init = parseFloat(document.getElementById('unit_price').value) || 4000000;
+            const initial_monthly_rent = parseFloat(document.getElementById('initial_monthly_rent').value) || 10000;
+            const annual_inflation = parseFloat(document.getElementById('annual_inflation').value) || 7.0; 
+            const ltv_ratio = parseFloat(document.getElementById('ltv_ratio').value) / 100 || 0.8;
+            const fixed_interest_rate = parseFloat(document.getElementById('fixed_interest_rate').value) || 4.5;
+            const loan_horizon_years = parseInt(document.getElementById('loan_horizon_years').value) || 20;
+            const horizon_years = parseInt(document.getElementById('horizon_years').value) || 15;
+
+            // --- 2. Poèáteèní výpoèty ---
+            const initial_annual_rent_unit = initial_monthly_rent * 12; 
+            // Pravidlo: CF musí narùst úmìrnì k podlahové ploše (poèet bytù)
+            // 10 bytù -> +1 byt = 1/10 = 0.1, celkem 1.1x
+            const cash_flow_multiplier = 1 + (1 / initial_num_units); 
+
+            const yearly_data = [];
+            let accumulated_savings = 0;
+            let acquisition_year = null;
+
+            // --- 3. Cyklus (1-N let) ---
+            for (let n = 0; n <= horizon_years; n++) {
+                
+                // Hodnoty v daném roce n (inflace)
+                const price_n = unit_price_init * Math.pow(1 + annual_inflation / 100, n);
+                const annual_rent_unit_n = initial_annual_rent_unit * Math.pow(1 + annual_inflation / 100, n);
+
+                // CF 10 bytù v roce n (PÙVODNÍ PORTFOLIO, SPLACENÉ -> POUZE RENTA)
+                const cf_10_units_n = initial_num_units * annual_rent_unit_n;
+                
+                // Cílové CF pro 11 bytù (Cílová metrika pro expanzi)
+                const target_cf_11_units = cf_10_units_n * cash_flow_multiplier;
+
+                // Nákupní parametry pro 11. byt
+                const down_payment_n = price_n * (1 - ltv_ratio); 
+                const loan_amount_n = price_n * ltv_ratio;
+                
+                // Roèní splátka za úvìr, pokud je brán v roce n
+                const annual_payment_n = calculateAnnualPayment(loan_amount_n, fixed_interest_rate, loan_horizon_years);
+
+                // Oèekávané CF 11 bytù po akvizici (Renta z 11 bytù - Splátka za 11. byt)
+                const total_rent_11_units = (initial_num_units + 1) * annual_rent_unit_n;
+                const actual_cf_11_units = total_rent_11_units - annual_payment_n;
+
+                // Akumulace hotovosti (renta z 10 bytù)
+                if (n > 0) {
+                     // Úspory se akumulují z renty 10 bytù z pøedchozího roku
+                     const previous_annual_rent_10_units = initial_num_units * initial_annual_rent_unit * Math.pow(1 + annual_inflation / 100, n - 1);
+                     accumulated_savings += previous_annual_rent_10_units;
+                }
+
+                // Podmínka 1: Hotovost na akontaci
+                const cash_condition_met = accumulated_savings >= down_payment_n;
+                // Podmínka 2: Proporcionální CF metrika
+                const cf_condition_met = actual_cf_11_units >= target_cf_11_units;
+                
+                // Nalezení cílového roku
+                if (acquisition_year === null && n > 0 && cash_condition_met && cf_condition_met) {
+                    acquisition_year = n;
+                }
+                
+                // Ukládání dat
+                yearly_data.push({
+                    year: n,
+                    price: price_n,
+                    down_payment: down_payment_n,
+                    accumulated_savings: accumulated_savings,
+                    cf_10_units: cf_10_units_n,
+                    target_cf: target_cf_11_units,
+                    actual_cf: actual_cf_11_units,
+                    cash_condition_met: cash_condition_met,
+                    cf_condition_met: cf_condition_met,
+                    is_acquisition_year: (acquisition_year === n)
+                });
+            }
+
+            // --- 4. Rendering Tabulky a Shrnutí ---
+            renderMergedTable(yearly_data);
+            renderSummary(acquisition_year, horizon_years);
+        }
+
+        // Rendering Tabulky
+        function renderMergedTable(data) {
+            const tableBody = document.getElementById('merged_table_body');
+            tableBody.innerHTML = '';
+            
+            data.forEach(d => {
+                if (d.year === 0) return; 
+
+                const rowClass = d.is_acquisition_year ? 'style="background-color: #588158; font-weight: bold; color: white;"' : '';
+                
+                const targetCfAchieved = d.actual_cf >= d.target_cf;
+                const cfClass = targetCfAchieved ? 'positive-value' : 'negative-value';
+                
+                const savingsClass = d.accumulated_savings >= d.down_payment ? 'positive-value' : 'negative-value';
+
+                const row = tableBody.insertRow();
+                
+                row.innerHTML = `
+                    <td class="col-year" ${rowClass}>${d.year}</td>
+                    <td class="col-price" ${rowClass}>${formatNumber(d.price)}</td>
+                    <td class="col-deposit" ${rowClass}>${formatNumber(d.down_payment)}</td>
+                    <td class="col-savings ${savingsClass}" ${rowClass}>${formatNumber(d.accumulated_savings)}</td>
+                    <td class="col-prev-cf" ${rowClass}>${formatNumber(d.cf_10_units)}</td>
+                    <td class="col-target-cf" ${rowClass}>${formatNumber(d.target_cf)}</td>
+                    <td class="col-actual-cf ${cfClass}" ${rowClass}>${formatNumber(d.actual_cf)}</td>
+                `;
+            });
+        }
+
+
+        // Rendering Shrnutí
+        function renderSummary(acquisition_year, horizon_years) {
+            const resultElement = document.getElementById('summary_results');
+
+            let message;
+            if (acquisition_year !== null) {
+                 message = `<div class="final-result positive-value">Ano, v roce ${acquisition_year}</div>`;
+            } else {
+                 message = `<div class="final-result negative-value">Ne, do ${horizon_years} let se nepodaøí splnit obì podmínky.</div>`;
+            }
+            
+            resultElement.innerHTML = `
+                <div class="summary-title">Pravidla pro nákup $11.$ bytu:</div>
+                <ul style="text-align: left; list-style: none; padding-left: 0; display: inline-block;">
+                    <li style="margin-bottom: 5px;">&#x2714; Akontace na $11.$ byt pokryta úsporami.</li>
+                    <li>&#x2714; CF z $11$ bytù $\ge$ CF z $10$ bytù $\times 1.1$ (proporcionální rùst).</li>
+                </ul>
+                <div style="margin-top: 15px;">
+                    <div class="summary-title">ROK, KDY LZE KOUPIT $11.$ BYT A SPLNIT PROPORCIONÁLNÍ CF PRAVIDLO:</div>
+                    ${message}
+                </div>
+            `;
+        }
+
+        // Spuštìní kalkulace pøi naètení stránky a pøipojení event listenerù
+        window.onload = function() {
+            const inputs = document.querySelectorAll('.input-item input');
+            inputs.forEach(input => {
+                input.addEventListener('input', calculate);
+            });
+            calculate();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+:root {
+    --bg: #1E1E1E;
+    --sidebar-bg: #252526;
+    --text: #D4D4D4;
+    --comment: #6A9955;
+    --keyword: #569CD6;
+    --variable: #DCDCAA;
+    --string: #CE9178;
+    --function: #C586C0;
+    --operator: #D4D4D4;
+    --accent: #4EC9B0;
+    --error: #F48771;
+    --success: #89D185;
+    --border: #3C3C3C;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+header h1 {
+    font-size: 1.6em;
+    margin-bottom: 20px;
+    color: var(--accent);
+}
+
+code {
+    font-family: inherit;
+    background: var(--sidebar-bg);
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+.message {
+    padding: 10px 15px;
+    margin: 15px 0;
+    background: var(--sidebar-bg);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+}
+
+.create-section {
+    margin: 20px 0;
+}
+
+.inline-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.inline-form input[type="text"] {
+    padding: 8px 12px;
+    background: var(--sidebar-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: inherit;
+    flex: 1;
+    max-width: 300px;
+}
+
+.inline-form button {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.files-list h2 {
+    margin: 25px 0 15px;
+    color: var(--keyword);
+}
+
+.empty {
+    color: var(--comment);
+    font-style: italic;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--sidebar-bg);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: left;
+}
+
+th {
+    background: #2D2D2D;
+    color: var(--accent);
+    font-weight: bold;
+}
+
+tr:nth-child(even) {
+    background: #2A2A2A;
+}
+
+.actions a {
+    color: var(--text);
+    margin-right: 12px;
+    text-decoration: none;
+    font-size: 16px;
+    transition: color 0.2s;
+}
+
+.actions a:hover {
+    color: var(--accent);
+}
+
+.editor-section h2 {
+    margin: 25px 0 15px;
+    color: var(--function);
+}
+
+textarea {
+    width: 100%;
+    height: 500px;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    tab-size: 4;
+    -moz-tab-size: 4;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
+}
+
+.editor-actions {
+    margin-top: 15px;
+}
+
+.editor-actions button {
+    background: var(--success);
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+.btn-secondary {
+    display: inline-block;
+    background: #3A3A3A;
+    color: var(--text);
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500&display=swap');

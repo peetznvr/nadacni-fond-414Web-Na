@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kariéra — NF414</title>
+  <link rel="icon" type="image/webp" href="assets/logo-mark.webp">
+  <link rel="stylesheet" href="assets/tokens.css">
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="brand" aria-label="NF414 domů"><img src="assets/logo-mark.webp" alt=""></a>
+      <nav>
+        <button class="burger" id="burger" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+        <ul class="navlinks">
+          <li><a href="index.html#uvod">Úvod</a></li>
+          <li><a href="index.html#onas">O nás</a></li>
+          <li><a href="index.html#virime">Věříme</a></li>
+          <li><a href="index.html#pribeh">Příběh</a></li>
+          <li><a href="index.html#kontakt">Kontakt</a></li>
+          <li><a href="kariera.html" class="active">Kariéra</a></li>
+          <li><a href="prihlaseni.html">Přihlášení</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div id="mobileMenu" class="mobile-panel" role="dialog" aria-modal="true" aria-label="Mobilní menu">
+      <ul>
+        <li><a href="index.html#uvod">Úvod</a></li>
+        <li><a href="index.html#onas">O nás</a></li>
+        <li><a href="index.html#virime">Věříme</a></li>
+        <li><a href="index.html#pribeh">Příběh</a></li>
+        <li><a href="index.html#kontakt">Kontakt</a></li>
+        <li><a href="kariera.html">Kariéra</a></li>
+        <li><a href="prihlaseni.html">Přihlášení</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <h1>Otevřené pozice</h1>
+      <p class="lead">Filantroo — modulární systém pro správu komunity a péče (PHP 8+, Nette/Doctrine, MySQL, Tailwind, čistý JS). Stavíme veřejný modul „web“ a interní portál.</p>
+
+      <h2 id="dev"><span class="kicker">Vývoj</span> Programátorské role</h2>
+      <div class="grid cols-2">
+        <a class="card" href="#pozice-backend"><h3>Backend PHP (Nette/Doctrine)</h3><p>API, RBAC, migrace, validace, integrace ARES/RÚIAN, e‑mail/IMAP.</p></a>
+        <a class="card" href="#pozice-fullstack"><h3>Full‑stack PHP (Nette/Laravel)</h3><p>Veřejný web modul, šablony (Latte/Twig), nahrávání médií, i18n.</p></a>
+        <a class="card" href="#pozice-frontend"><h3>Frontend (HTML/Tailwind/JS)</h3><p>Přístupné UI, formuláře, mikro‑interakce, responzivní layout.</p></a>
+        <a class="card" href="#pozice-integrace"><h3>Integrace & služby</h3><p>Napojení externích API (ARES, RÚIAN), e‑mailové schránky, exporty, platby.</p></a>
+        <a class="card" href="#pozice-devops"><h3>DevOps</h3><p>Docker, CI/CD (GitHub Actions), staging, zálohy, monitorování, bezpečnost.</p></a>
+      </div>
+
+      <!-- Detail pozic ... (stejné jako v6) -->
+      <section id="pozice-backend" class="section">
+        <h3>Backend PHP (Nette/Doctrine)</h3>
+        <div class="card">
+          <p><strong>Co budeš dělat:</strong> navrhovat entity a migrace, psát čisté služby a repozitáře, tvořit REST‑like endpointy, řešit autentizaci a oprávnění (RBAC), integrovat ARES/RÚIAN, e‑mail (IMAP/SMTP), exporty.</p>
+          <p><strong>Hodí se:</strong> PHP 8.2+, Nette/Doctrine, SQL optimalizace, testy, Docker lokálně.</p>
+          <p><a class="button-ghost" href="mailto:info@nf414.cz?subject=Kari%C3%A9ra%20%E2%80%94%20Backend%20PHP">Mám zájem</a></p>
+        </div>
+      </section>
+
+      <section id="pozice-fullstack" class="section">
+        <h3>Full‑stack PHP (Nette/Laravel)</h3>
+        <div class="card">
+          <p><strong>Co budeš dělat:</strong> veřejný modul <em>web</em> pro správu prezentací, šablony (Latte/Twig), upload obrázků, generování náhledů, základní CMS prvky, formuláře.</p>
+          <p><strong>Hodí se:</strong> Nette/Laravel, šablonovací systémy, zabezpečení, SEO basics.</p>
+          <p><a class="button-ghost" href="mailto:info@nf414.cz?subject=Kari%C3%A9ra%20%E2%80%94%20Full‑stack%20PHP">Mám zájem</a></p>
+        </div>
+      </section>
+
+      <section id="pozice-frontend" class="section">
+        <h3>Frontend (HTML/Tailwind/JS)</h3>
+        <div class="card">
+          <p><strong>Co budeš dělat:</strong> čisté a přístupné UI v Tailwindu, komponenty formulářů, validace, drobné JS utility (bez těžkých frameworků), pixel‑perfektní SSR šablony.</p>
+          <p><strong>Hodí se:</strong> Tailwind, přístupnost (WCAG), vanilla JS, build bez bundleru.</p>
+          <p><a class="button-ghost" href="mailto:info@nf414.cz?subject=Kari%C3%A9ra%20%E2%80%94%20Frontend">Mám zájem</a></p>
+        </div>
+      </section>
+
+      <section id="pozice-integrace" class="section">
+        <h3>Integrace & služby</h3>
+        <div class="card">
+          <p><strong>Co budeš dělat:</strong> služby pro ARES/RÚIAN, doručování e‑mailů, exporty (PDF/CSV), napojení plateb, datové schránky (později).</p>
+          <p><strong>Hodí se:</strong> PHP, REST, zkušenost s veřejnými registry, základní bezpečnost.</p>
+          <p><a class="button-ghost" href="mailto:info@nf414.cz?subject=Kari%C3%A9ra%20%E2%80%94%20Integrace">Mám zájem</a></p>
+        </div>
+      </section>
+
+      <section id="pozice-devops" class="section">
+        <h3>DevOps</h3>
+        <div class="card">
+          <p><strong>Co budeš dělat:</strong> Docker compose, CI/CD (GitHub Actions), staging ↔️ prod, zálohy, logování, hardening, jednoduchý monitoring.</p>
+          <p><strong>Hodí se:</strong> Linux, Docker, Nginx/PHP‑FPM, SSH, bash; zkušenost s nasazením PHP appů.</p>
+          <p><a class="button-ghost" href="mailto:info@nf414.cz?subject=Kari%C3%A9ra%20%E2%80%94%20DevOps">Mám zájem</a></p>
+        </div>
+      </section>
+
+      <hr class="hr">
+
+      <h2 id="dobrovolnici"><span class="kicker">Pomoc lidem</span> Dobrovolnictví</h2>
+      <div class="grid cols-2">
+        <a class="card" href="#vol-doprovod"><h3>Doprovod a návštěvy</h3><p>Krátké návštěvy, popovídání, čtení, drobná administrativa.</p></a>
+        <a class="card" href="#vol-nakupy"><h3>Nákupy a pochůzky</h3><p>Nákupy, vyzvednutí léků, pošta; domluva podle času.</p></a>
+        <a class="card" href="#vol-doprava"><h3>Doprava a přesuny</h3><p>Pomoc s přesunem na vyšetření, úřad; podle možností.</p></a>
+        <a class="card" href="#vol-udrzba"><h3>Drobné opravy a údržba</h3><p>Šroubky, polička, světlo — malé věci, velký efekt.</p></a>
+      </div>
+
+      <section id="vol-doprovod" class="section">
+        <h3>Doprovod a návštěvy</h3>
+        <div class="card">
+          <p>Hledáme klidné a trpělivé lidi pro společné chvíle, doprovody a pomoc s drobnými úkoly. Čas podle domluvy.</p>
+          <p><a class="button-ghost" href="mailto:info@nf414.cz?subject=Dobrovoln%C3%ADk%20%E2%80%94%20Doprovod%20a%20n%C3%A1v%C5%A1t%C4%9Bvy">Chci pomáhat</a></p>
+        </div>
+      </section>
+
+      <section id="vol-nakupy" class="section">
+        <h3>Nákupy a pochůzky</h3>
+        <div class="card">
+          <p>Praktická pomoc v běžných věcech. Vše podle vašich časových možností, jednorázově i dlouhodobě.</p>
+          <p><a class="button-ghost" href="mailto:info@nf414.cz?subject=Dobrovoln%C3%ADk%20%E2%80%94%20N%C3%A1kupy%20a%20poch%C5%AFzky">Chci pomáhat</a></p>
+        </div>
+      </section>
+
+      <section id="vol-doprava" class="section">
+        <h3>Doprava a přesuny</h3>
+        <div class="card">
+          <p>Podle možností — někdy stačí doprovod na zastávku, jindy pomoc s převozem vozíku. Vše s respektem a domluvou.</p>
+          <p><a class="button-ghost" href="mailto:info@nf414.cz?subject=Dobrovoln%C3%ADk%20%E2%80%94%20Doprava%20a%20p%C5%99esuny">Chci pomáhat</a></p>
+        </div>
+      </section>
+
+      <section id="vol-udrzba" class="section">
+        <h3>Drobné opravy a údržba</h3>
+        <div class="card">
+          <p>Praktická šikovnost vítána — drobná údržba v domácnosti i kolem domu.</p>
+          <p><a class="button-ghost" href="mailto:info@nf414.cz?subject=Dobrovoln%C3%ADk%20%E2%80%94%20Drobne%20opravy%20a%20udrzba">Chci pomáhat</a></p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="container section footer-wrap">
+      <div class="footer-brand">
+        <img src="assets/logo-mark.webp" alt="NF414">
+        <div>
+          <strong>Nadační fond 414</strong><br>
+          IČO 23522224<br>
+          Vančurova 414, 543 01 Vrchlabí
+        </div>
+      </div>
+      <div class="footer-links">
+        <h3 style="font-size:16px; margin:0 0 8px">Odkazy</h3>
+        <ul>
+          <li><a href="index.html#onas">O nás</a></li>
+          <li><a href="index.html#kontakt">Kontakt</a></li>
+          <li><a href="kariera.html">Kariéra</a></li>
+          <li><a href="#">Transparentní účet</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h3 style="font-size:16px; margin:0 0 8px">Kontakt</h3>
+        <ul>
+          <li><a href="mailto:info@nf414.cz">info@nf414.cz</a></li>
+          <li><a href="mailto:petrzeman@nf414.cz">petrzeman@nf414.cz</a></li>
+          <li><a href="mailto:petrkolar@nf414.cz">petrkolar@nf414.cz</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container">
+      <div class="hr" aria-hidden="true"></div>
+      <p class="footer-legal" style="margin:12px 0 32px">© <span id="year">2025</span> NF414 — Klid, důvěra, lidskost.</p>
+    </div>
+  </footer>
+  <script src="assets/script.js"></script>
+</body>
+</html>

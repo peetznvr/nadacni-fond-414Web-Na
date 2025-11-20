@@ -1,0 +1,63 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Povolit jen level 10+
+if (!isset($_SESSION['auth']) || $_SESSION['auth'] !== true || !isset($_SESSION['level']) || $_SESSION['level'] < 10) {
+    http_response_code(403);
+    die('🔐 Přístup odepřen. Tato sekce je určena pouze pro administrátory (level 10+).');
+}
+
+// Najít všechny podsložky ve složce level_10
+$levelDir = __DIR__;
+$subdirs = [];
+
+$iterator = new DirectoryIterator($levelDir);
+foreach ($iterator as $fileinfo) {
+    if ($fileinfo->isDir() && !$fileinfo->isDot()) {
+        $dirname = $fileinfo->getFilename();
+        if (in_array($dirname, ['.', '..', 'assets', 'css', 'js'])) continue;
+        $subdirs[] = $dirname;
+    }
+}
+
+sort($subdirs);
+
+// Rozdělíme seznam na 3 části – přesně 3 sloupce
+$chunkSize = ceil(count($subdirs) / 3);
+$columns = array_chunk($subdirs, $chunkSize);
+
+// Barvy
+$darkMode = isset($_COOKIE['adminDarkMode']) && $_COOKIE['adminDarkMode'] === 'true';
+$bg = $darkMode ? '#1e1e1e' : '#ffffff';
+$text = $darkMode ? '#e0e0e0' : '#333333';
+$border = $darkMode ? '#333' : '#e0e0e0';
+$highlight = $darkMode ? '#f1c40f' : '#e67e22';
+?>
+
+<div class="admin-dashboard" style="background: <?= $bg ?>; color: <?= $text ?>; border: 1px solid <?= $border ?>; border-radius: 8px; padding: 20px;">
+    <h2 style="color: <?= $highlight ?>; margin-top: 0;">👑 Administrační panel – Level 10</h2>
+    <p>Vyber si sekci, kterou chceš spravovat.</p>
+
+    <?php if (empty($subdirs)): ?>
+        <p>Nebyly nalezeny žádné administrátorské sekce.</p>
+    <?php else: ?>
+        <div style="display: flex; gap: 20px; margin-top: 15px; flex-wrap: nowrap;">
+            <?php foreach ($columns as $col): ?>
+                <div style="flex: 1; min-width: 200px; background: <?= $darkMode ? '#2a2a2a' : '#f8f9fa' ?>; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        <?php foreach ($col as $dir): ?>
+                            <li style="margin: 8px 0; padding: 8px; background: <?= $darkMode ? '#333' : '#fff' ?>; border-radius: 4px; transition: all 0.2s;">
+                                <a href="/moduly/level_10/<?= urlencode($dir) ?>/" 
+                                   style="color: <?= $highlight ?>; text-decoration: none; font-weight: 500; font-size: 1em; display: block; padding: 5px;">
+                                    ➤ <?= htmlspecialchars(ucwords(str_replace(['_', '-'], ' ', $dir))) ?>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</div>

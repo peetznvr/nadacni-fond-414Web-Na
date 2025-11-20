@@ -1,0 +1,305 @@
+:root {
+    --bg: #121212;
+    --card-bg: #1e1e1e;
+    --text: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --accent: #4a90e2;
+    --today-bg: #2a2a3a;
+    --border: #333;
+    --hover: #2c2c3c;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    line-height: 1.5;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+header h1 {
+    font-size: 28px;
+    margin-bottom: 16px;
+    color: var(--accent);
+}
+
+.calendar-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.nav-btn {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 8px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.nav-btn:hover {
+    background: var(--accent);
+    color: #000;
+}
+
+.calendar {
+    background: var(--card-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+.calendar-header,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.day-header {
+    padding: 12px 0;
+    text-align: center;
+    font-weight: bold;
+    background: #252525;
+    border-bottom: 1px solid var(--border);
+}
+
+.day {
+    min-height: 120px;
+    padding: 8px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    background: var(--card-bg);
+}
+
+.day.empty {
+    background: var(--bg);
+    border: none;
+}
+
+.day.today {
+    background: var(--today-bg);
+    box
+
+/* === Přepínač pohledů === */
+.view-toggle {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: 16px 0;
+}
+
+.view-btn {
+    padding: 8px 16px;
+    background: #2a2a2a;
+    color: #a0a0a0;
+    border: 1px solid #333;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.view-btn.active,
+.view-btn:hover {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+}
+
+/* === Týdenní pohled === */
+.week-view {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    padding: 16px;
+}
+
+.week-day {
+    background: #252525;
+    border-radius: 8px;
+    padding: 12px;
+    position: relative;
+    min-height: 140px;
+}
+
+.week-day.today {
+    background: var(--today-bg);
+    border: 1px solid var(--accent);
+}
+
+.week-day-header {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.day-name {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.day-number {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* === Denní pohled === */
+.day-view {
+    padding: 24px;
+    text-align: center;
+}
+
+.day-view h2 {
+    margin-bottom: 20px;
+    color: var(--accent);
+}
+
+.add-note-btn.large {
+    margin-top: 20px;
+    width: auto;
+    height: auto;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 8px;
+}
+
+/* === Navigace === */
+.nav-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 16px 0;
+    font-size: 18px;
+}
+
+#currentPeriod {
+    font-weight: bold;
+    color: var(--text);
+    min-width: 200px;
+    text-align: center;
+}
+
+/* === Úvodní stránka – seznam úkolů === */
+#home-page .container {
+    max-width: 1000px;
+}
+
+#home-page header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.add-task-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-item {
+    background: #252525;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.task-item:hover {
+    background: var(--hover);
+}
+
+.task-date {
+    min-width: 100px;
+    text-align: right;
+    font-weight: bold;
+    margin-right: 12px;
+    color: var(--accent);
+}
+
+.day-abbr {
+    font-size: 12px;
+    margin-left: 4px;
+    opacity: 0.7;
+}
+
+.task-title {
+    flex: 1;
+    word-break: break-word;
+    color: var(--text);
+}
+
+.empty {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 40px;
+    font-style: italic;
+}
+
+/* === Editace úkolu === */
+#editModal .modal-content {
+    width: 90%;
+    max-width: 500px;
+}
+
+#editModal input, #editModal textarea {
+    width: 100%;
+    margin: 8px 0;
+    padding: 8px;
+    background: #2a2a2a;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+}
+
+#editModal button {
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#saveEditBtn {
+    background: var(--accent);
+    color: #000;
+}
+
+.delete {
+    background: #cc0000;
+    color: white;
+    float: right;
+}

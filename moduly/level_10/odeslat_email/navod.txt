@@ -1,0 +1,69 @@
+📝 Nápověda: Jak odesílat zprávy ve Filantroo (pro Level 10)
+Ahoj! 😊
+Tento nástroj ti umožňuje rychle a bezpečně posílat zprávy uživatelům systému Filantroo – ať už jako systémové oznámení nebo na konkrétní e-maily.
+
+✅ 1. Co můžeš dělat?
+Filantroo (systémový e-mail)
+Pošleš zprávu
+všem aktivním uživatelům
+s vybranými levely. E-mail přijde
+z adresy system@filantroo.cz
+– jako oficiální oznámení od systému.
+E-mail (ruční)
+Pošleš zprávu
+na konkrétní e-mailové adresy
+, které zadáš sami (např.
+petr@nf414.cz, marie@filantroo.cz
+).
+Všechny kanály
+(Vývojová funkce)
+– Zatím funguje jen jako „e-mail“, ale v budoucnu bude posílat i na SMS, WhatsApp a Facebook.
+💡 Důležité: Zprávu nelze odeslat na SMS, WhatsApp nebo Facebook – tyto kanály jsou ještě v přípravě. Zatím funguje pouze e-mail. 
+
+✅ 2. Jak to funguje – krok za krokem
+Vyber levely
+Zkontroluj, kterým uživatelům chceš zprávu poslat.
+→ Zaškrtni jednu nebo více hodnot (Level 0 až Level 11).
+→ Např. „Level 8“, „Level 9“ a „Level 10“ = zpráva půjde jen těmto třem skupinám.
+Vyber kanál
+→ Filantroo: Odesíláš jako systémovou zprávu všem vybraným uživatelům.
+→ E-mail: Chceš zprávu poslat na konkrétní adresy (např. na e-maily externích partnerů).
+→ Všechny kanály: Pokud chceš poslat zprávu na všechny kanály (zatím jen e-mail).
+⚠️ Pokud vybereš „E-mail“, objeví se nové pole – tam musíš zadat e-mailové adresy (oddělené čárkou). 
+Napiš předmět a text zprávy
+→ Předmět: Krátký, jasný (např. „Důležité oznámení o akci“)
+→ Text: Více detailů – můžeš použít i HTML formátování (tučné, odrážky…).
+Klikni na „Odeslat zprávu“
+→ Systém ti řekne:
+✅ „Zpráva byla úspěšně odeslána na X adresy.“
+❌ „Žádné zprávy nebyly odeslány.“ – zkontroluj, zda jsi vybral levely nebo zadali e-maily.
+✅ 3. Důležité tipy
+Nepoužívej „E-mail“ pro uživatele systému – použij místo toho „Filantroo“. Takto se uživatelé nebudou ptát: „Kdo mi poslal ten e-mail?“
+E-maily můžeš zadávat i více najednou:
+jmeno@nf414.cz, partner@firma.cz, info@spoluprace.cz
+Pokud se objeví chyba „Neplatný vstup“:
+→ Nezadali jsi předmět nebo text zprávy.
+→ Nevybral jsi žádný kanál (Filantroo nebo E-mail).
+→ Zadáváš e-mail bez čárek nebo s mezerami – použij čárku jako oddělovač.
+Chceš poslat zprávu všem?
+Zaškrtni všechny levely od 0 do 11 + „Filantroo“.
+✅ 4. Co se nestane?
+❌ Nepošleme zprávu na e-mail, který není v systému – pokud ho nezadáš ručně.
+❌ Nepošleme SMS, WhatsApp nebo Facebook zprávu – tyto možnosti jsou ještě v přípravě.
+❌ Nepošleme zprávu uživatelům, kteří nemají e-mail nebo nejsou aktivní.
+✅ 5. Potřebuješ pomoc?
+Máš otázku? Nebo chceš, aby se přidaly SMS nebo WhatsApp?
+Napiš na: podpora@nf414.cz
+
+Nebo se podívej na:
+👉 Jak funguje Filantroo? (připravujeme)
+
+Děkujeme, že používáš Filantroo!
+Tvoje zprávy spojují lidi a pomáhají dělat svět lepším. 💙
+
+
+
+
+
+
+

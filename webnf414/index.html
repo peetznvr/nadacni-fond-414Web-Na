@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NF414 — klid, důvěra, lidskost</title>
+    <style>
+        :root {
+            --text-color: #777;            
+            --heading-color: #444;         
+            --bg-article: #e8e8e8;         
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --header-bg: #4a6fa5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            line-height: 1.7;
+            color: var(--text-color);
+            padding: 1rem 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #eee;
+            position: relative;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            margin-left: 0;
+        }
+
+        h1 {
+            font-size: 48pt;
+            text-align: center;
+            font-weight: normal;
+            margin: 0.5em 0;
+            color: var(--heading-color);
+        }
+
+        h2 {
+            font-size: 36pt;
+            text-align: center;
+            font-weight: normal;
+            margin: 0.5em 0;
+            color: var(--heading-color);
+        }
+        
+        h3 {
+            font-size: 18pt;
+            font-weight: 700;
+            margin-top: 1.5em;
+            color: var(--heading-color);
+        }
+
+        h4 {
+            font-size: 14pt;
+            font-weight: 700;
+            margin-top: 1em;
+            color: var(--heading-color);
+        }
+
+        p, li {
+            font-size: 12pt;
+        }
+
+        .highlight {
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        /* Sekce pro články s tmavším šedým pozadím */
+        .article-section {
+            background: var(--bg-article);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        /* Styl pro tabulku */
+        .contact-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        .contact-table td {
+            border: none;
+            padding: 0.6rem;
+            vertical-align: top;
+            font-size: 10pt;
+        }
+        .contact-table tr:first-child td {
+            background-color: var(--header-bg);
+            color: white;
+            font-weight: bold;
+        }
+
+        /* --- NAVIGACE - PŘÍSTUPNOST KLÁVESNICE (TABULÁTOR) --- */
+        
+        #nav-menu {
+            list-style: none;
+            flex-direction: column;
+            
+            position: absolute; 
+            top: 100px; 
+            right: 2rem; 
+            width: calc(100% - 4rem); 
+            
+            background: white; 
+            border: 1px solid #eee;
+            padding: 1rem;
+            z-index: 100;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            
+            opacity: 0;
+            visibility: hidden; 
+            transition: opacity 0.3s ease-in-out, visibility 0.3s;
+            display: flex;
+            
+        }
+
+        /* Zobrazení menu po kliknutí (přes JS) */
+        #nav-menu.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        #nav-menu li {
+            margin: 0; 
+            width: 100%;
+        }
+        
+        #nav-menu a {
+            color: var(--heading-color);
+            text-decoration: none;
+            font-size: 1.1em; 
+            font-weight: 700;
+            padding: 0.5rem 1rem; 
+            transition: color 0.3s;
+            display: block;
+        }
+
+        #nav-menu a:hover {
+            color: var(--header-bg);
+            background: var(--bg-article); 
+        }
+        
+        /* Hamburger ikona */
+        .burger {
+            display: block;
+            cursor: pointer;
+            padding: 10px;
+            outline: 2px solid transparent; 
+            outline-offset: 2px;
+            transition: outline-color 0.15s ease-in-out;
+        }
+
+        .burger:focus-visible { 
+            outline-color: var(--header-bg); 
+        }
+
+        .burger span {
+            display: block;
+            width: 25px;
+            height: 3px;
+            margin: 5px 0;
+            background: var(--heading-color);
+            transition: transform 0.3s, opacity 0.3s;
+        }
+
+        /* Animace křížku */
+        #burger.active span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+        #burger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        #burger.active span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+        
+        /* Responzivní styly */
+        @media (max-width: 768px) {
+            header {
+                flex-wrap: nowrap; 
+                justify-content: space-between;
+            }
+            .logo {
+                width: 80px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+
+<body id="top">
+
+    <header>
+        <a href="#top">
+            <img class="logo" src="assets/logo-mark.webp" alt="Logo Nadačního fondu 414">
+        </a>
+        
+        <nav>
+            <ul id="nav-menu">
+                <li><a href="#uvod">Úvod</a></li>
+                <li><a href="#onas">O nás</a></li>
+                <li><a href="#verime">Věříme</a></li>
+                <li><a href="#pribeh">Příběh</a></li>
+                <li><a href="#kontakt">Kontakt</a></li>
+                <li><a href="kariera.html">Kariéra</a></li>
+                <li><a href="login.html" target="_blank">Přihlášení</a></li>
+            </ul>
+            <div class="burger" id="burger" role="button" aria-controls="nav-menu" aria-expanded="false" tabindex="0">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+    
+    <main>
+        
+        <div id="uvod">
+            <h1>Nadační fond 414</h1>
+            <h2>filantroo.</h2>
+        </div>
+        
+        <div id="pribeh" class="article-section">
+
+            <p style='text-indent:35.4pt'>Jmenuji se Petr Zeman, je mi přes padesát, pocházím z Vrchlabí, jsem třicet let na vozíku, jsem <span class="highlight">kvadruplegik</span>, jsem <span class="highlight">nesoběstačný</span> a potřebuji <span class="highlight">nepřetržitý dohled 24 hodin denně</span>.</p>
+
+            <p style='text-indent:35.4pt'>Také jsem zakladatel a člen správní rady Nadačního fondu 414, jehož cílem je vybudovat <span class="highlight">trvale udržitelný model 24/7 péče</span> v podobě <span class="highlight">bytového komunitní domu</span>, ve kterém by dospělí lidé s handicapem jako já o moje sestra, a senioři jako naše maminka stejně jako rodiče postižených mohli žít spolu s těmi, kdo jim chtějí pomáhat, podle jejich vlastníc pravidel. Náš nadační fond se tak snaží <span class="highlight">umožnit lidem s postižením, jejich rodinám i seniorům žít plnohodnotný život v komunitě přátel, nikoli v izolaci</span>. Také jsem iniciátorem vzniku škálovatelného modulárního systému podpory/pomoci <span class="highlight">"filantroo"</span>.</p>
+            
+            <p style='text-indent:35.4pt'>Proč to dělám? Jediná osoba, která se o mě a o moji starší sestru Šárku – DMO (dětská mozková obrna), hluchoněmá, ochrnutá, nesvéprávná, také na vozíku starala, naše maminka, dnes 77, starala, zastihl věk a zdravotní problémy, a tak jsme se ze dne na den ocitli úplně bez pomoci, a já se musel začít o nás tři poprvé v životě starat sám o sestru, a na dálku o maminku v nemocnici. </p>
+
+            <p style='text-indent:35.4pt'>Vím, že nejsem sám, kdo si klade otázku: <span class="highlight">„Co kdybych nemohl já, kdo se o ně postará?“</span></p>
+
+            <p style='text-indent:35.4pt'>Myslím, že i my si zasloužíme žít normálně. Věřím v pomoc druhých. Věřím v pomoc druhým. Věřím, že pomoc, služba nemusí být nutně zlo nebo utrpení, ale naopak! - Věřím, že to může být to největší, to nejvíc. </p>
+            <p style='text-indent:35.4pt'>Proto nyní vkládám veškerou svou energii, čas, zdraví i prostředky do jediné věci, kterou je Nadační fond 414. Za to mám možnost mít kolem sebe lidi s otevřeným srdcem – a to je pro mě <span class="highlight">ta největší odměna</span>.</p>
+        </div>
+
+        <div id="onas" class="article-section">
+            <h3>KDO TEDY JSME</h3>
+            <p>Jsme Nadační fond 414 vznikl, aby zlepšoval postavení potřebných osob, zejména dospělých se zdravotním či mentálním postižením, seniorům, jejich pečujících a jejich rodin – jako je ta zakladatele, který sám na vozíku pečuje o své rodinné příslušníky, a prostřednictvím fondu <span class="highlight">buduje komunitní bydlení pro postižené a jejich pečující jako formu vzájemné pomoci</span>.</p>
+        </div>
+
+        <div id="verime" class="article-section">
+            <h3>V CO VĚŘÍME</h3>
+            <p>Věříme v humanitu, solidaritu a dlouhodobé uvažování. Nechceme jen poskytovat podporu, ale budovat silné vztahy. Věříme, že každý člověk má právo na důstojný život bez ohledu na svůj zdravotní stav. Věříme, že čas strávený pomocí nebo péčí o někoho není ztrátou času, a proto <span class="highlight">pracujeme na vzniku trvale udržitelného zdroje pomoci</span>.</p>
+        </div>
+
+        <div class="article-section">
+            <h3>TRANSPARENTNOST A ZÁKLAD NAŠÍ DŮVĚRY</h3>
+            
+            <p>Nadační fond 414 je **nově založená nezisková organizace** s jasným posláním a pevnými pravidly. Naše činnost je zcela transparentní, i když se nacházíme v úvodní fázi rozvoje:</p>
+            
+            <h4>Právní postavení a hospodaření:</h4>
+            <ul>
+                <li>Jsme zapsáni jako **Nadační fond** ve veřejném rejstříku (Ministerstvo spravedlnosti ČR) a řídíme se zákonem o nadacích a nadačních fondech, který klade důraz na přísnou kontrolu.</li>
+                <li>Jako nově založený subjekt **zatím nemáme k dispozici výroční zprávy** ani účetní závěrky. Veškeré dokumenty, včetně podrobného vyúčtování, budou zveřejněny po uzavření prvního kalendářního roku.</li>
+                <li>**Transparentní bankovní účet** je ve fázi zřízení. O jeho aktivaci budeme neprodleně informovat. Do té doby je náš běžný bankovní účet určen pouze pro příjem darů na přechodné období.</li>
+            </ul>
+
+            <h4>Důležité upozornění pro dárce:</h4>
+            <p>**Upozorňujeme, že v současné době nemůžeme vydávat potvrzení o daru pro účely snížení základu daně** (tzv. odčitatelná položka). Tuto možnost zpřístupníme, jakmile splníme všechny zákonem stanovené podmínky a budeme moci daňové potvrzení vystavovat.</p>
+            
+            <p>Děkujeme Vám za důvěru a pochopení v této úvodní fázi. I Vaše podpora nám pomůže rychleji dosáhnout plné operability a maximální transparentnosti.</p>
+        </div>
+
+        <div class="article-section">
+            <h3>NÁŠ DOBROVOLNICKÝ PROGRAM / KARIÉRA</h3>
+            <p>Aktuálně hledáme tyto posily do online kanceláře:</p>
+            <ul>
+                <li><span class="highlight">Technický copywriter/redaktor</span> - pro odborné interní texty pro úpravu textů do srozumitelné a uživatelsky přívětivé podoby (např. návody, dokumentace, články).</li>
+                <li><span class="highlight">Copywriter</span> - pro marketing (reklamy, weby, letáky, e-maily).</li>
+                <li><span class="highlight">Editor manager</span> – pro kontrolu a úpravy stávajících textů.</li>
+                <li><span class="highlight">Content Specialist manager</span> - spravuje veškerý obsah (texty, videa, grafika). Často zahrnuje i úpravu (česání) textů, aby odpovídaly značce a publikační strategii.</li>
+            </ul>
+
+            <h4 style="margin-top: 1em; font-size: 14pt; color: var(--heading-color);">Pro vývoj systému Filantroo+ hledáme IT specialisty:</h4>
+            <ul>
+                <li><span class="highlight">Pozice: Full-stack/Backend Vývojář (Programátor)</span>.</li>
+                <li><span class="highlight">Klíčové technologie</span>: Backend: Znalost PHP a případně Java. Frontend: Znalost HTML a CSS.</li>
+                <li><span class="highlight">Zkušenosti</span>: S tvorbou a integrací API.</li>
+                <li><span class="highlight">Cíl</span>: Vývoj nových aplikací pro správu fondu a komunitního bydlení a údržbu stávajících systémů.</li>
+            </ul>
+
+            <h4 style="margin-top: 1em; font-size: 14pt; color: var(--heading-color);">Dále hledáme:</h4>
+            <ul>
+                <li><span class="highlight">Manager Google Workspace prostoru</span></li>
+            </ul>
+        </div>
+
+        <div id="kontakt" class="article-section">
+            <h3>NAPIŠTE NÁM</h3>
+            <p>Nabízím tento příběh, podanou ruku k něčemu většímu, vyššímu, co dává smysl. Budu rád, když mi v mé snaze pomůžete, ať už radou, úsměvem, nebo prostě tím, že mi povíte svůj příběh.</p>
+        </div>
+
+        <div id="tym" class="article-section">
+            <h3>NÁŠ TÝM</h3>
+            <p><strong>Petr Zeman</strong><br>Zakladatel · Předseda správní rady (<a href="mailto:petrzeman@nf414.cz">petrzeman@nf414.cz</a>)</p>
+            <p><strong>Mgr. Miloslava Martinová</strong><br>Člen správní rady</p>
+            <p><strong>Ivo Hladík</strong><br>Člen správní rady</p>
+            <p><strong>Lucie Zikešová</strong><br>Revizor</p>
+            <p><strong>Petr Kolář, DiS</strong><br>Projektový ředitel / Vedení a kontrola (<a href="mailto:petrkolar@nf414.cz">petrkolar@nf414.cz</a>)</p>
+        </div>
+
+    </main>
+
+    <footer>
+        <table class="contact-table">
+            <tr>
+                <td style="width:25%">KONTAKT</td>
+                <td style="width:25%">Nadační fond 414</td>
+                <td style="width:25%">Programy:</td>
+                <td style="width:25%; text-align:right;">Odkazy:</td>
+            </tr>
+            <tr>
+                <td>
+                    <strong>Nadační fond 414</strong><br>
+                    Vančurova 414<br>
+                    54301 Vrchlabí<br>
+                    Email: <a href="mailto:info@nf414.cz">info@nf414.cz</a><br>
+                    Web: <a href="https://www.nf414.cz">www.nf414.cz</a><br>
+                    IČO 23522224
+                </td>
+                <td>
+                    Kdo<br>
+                    Co<br>
+                    Kdy<br>
+                    Kde<br>
+                    Proč
+                </td>
+                <td>
+                    <strong>filantrop+</strong><br>
+                    Dobrovolníci<br>
+                    Pro pečující<br>
+                    Pro přátele fondu<br>
+                    Klienti a rodiny
+                </td>
+                <td style="text-align:right;">
+                    <a href="#onas">O nás</a><br>
+                    <a href="#kontakt">Kontakt</a><br>
+                    <a href="kariera.html">Kariéra</a><br>
+                    Spolupracují<br>
+                    Donátoři
+                </td>
+            </tr>
+        </tr>
+        </table>
+        
+        <p style="text-align:center; font-size: 10pt; margin-top: 1em; color: var(--heading-color);">
+            www.nf414.cz © <span id="year"></span> | info@nf414.cz
+        </p>
+    </footer>
+
+    <script>
+        const burger = document.getElementById('burger');
+        const navMenu = document.getElementById('nav-menu');
+        const navLinks = navMenu.querySelectorAll('a'); 
+        const linkCount = navLinks.length;
+
+        // Funkce pro zavření menu
+        function closeMenu() {
+            navMenu.classList.remove('active');
+            burger.classList.remove('active');
+            burger.setAttribute('aria-expanded', 'false');
+        }
+
+        // Funkce pro otevření menu (NYNÍ OBSAHUJE LOGIKU PRO FOKUS)
+        function openMenu() {
+            navMenu.classList.add('active');
+            burger.classList.add('active');
+            burger.setAttribute('aria-expanded', 'true');
+            
+            // KLÍČOVÁ LOGIKA PRO TABULÁTOR: Přesun fokusu na první odkaz v menu
+            if (linkCount > 0) {
+                setTimeout(() => {
+                    navLinks[0].focus(); 
+                }, 10);
+            }
+        }
+
+        // --- Event Listeners ---
+
+        // 1. Kliknutí na hamburger ikonu
+        burger.addEventListener('click', () => {
+            if (navMenu.classList.contains('active')) {
+                closeMenu();
+            } else {
+                    openMenu();
+            }
+        });
+
+        // 2. Kliknutí na odkaz v menu (zavře menu)
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                closeMenu();
+            });
+        });
+
+        // 3. Kliknutí mimo menu (zavře menu)
+        document.addEventListener('click', (event) => {
+            const header = document.querySelector('header');
+            if (navMenu.classList.contains('active') && !header.contains(event.target)) {
+                closeMenu();
+            }
+        });
+
+        // 4. Stisknutí klávesy ESC (zavře menu)
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && navMenu.classList.contains('active')) {
+                closeMenu();
+                burger.focus(); // Přesune fokus zpět na burger
+            }
+        });
+        
+        // 5. Otevření/zavření menu klávesou Enter nebo Mezerník (při fokusu na burgeru)
+        burger.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault(); 
+                
+                if (navMenu.classList.contains('active')) {
+                    closeMenu();
+                } else {
+                    openMenu();
+                }
+            }
+        });
+        
+        // 6. Navigace kurzorovými klávesami (šipky) v otevřeném menu
+        navMenu.addEventListener('keydown', (event) => {
+            const focusedElement = document.activeElement;
+            let currentFocusIndex = Array.from(navLinks).indexOf(focusedElement);
+            
+            // Šipka DOLŮ
+            if (event.key === 'ArrowDown' || event.keyCode === 40) {
+                event.preventDefault(); // Zabrání scrollování stránky
+                let nextIndex = currentFocusIndex + 1;
+                if (nextIndex >= linkCount) {
+                    nextIndex = 0; // Přejít na začátek (cyklická navigace)
+                }
+                navLinks[nextIndex].focus();
+            }
+            
+            // Šipka NAHORU
+            else if (event.key === 'ArrowUp' || event.keyCode === 38) {
+                event.preventDefault(); // Zabrání scrollování stránky
+                let prevIndex = currentFocusIndex - 1;
+                if (prevIndex < 0) {
+                    prevIndex = linkCount - 1; // Přejít na konec (cyklická navigace)
+                }
+                navLinks[prevIndex].focus();
+            }
+        });
+        
+        // Dynamický rok v patičce
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html>

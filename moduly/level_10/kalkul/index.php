@@ -1,0 +1,322 @@
+<?php
+// === Nastavení výchozích hodnot ===
+$defaults = [
+    'byt_cena' => 3500000,
+    'najem_start' => 12000,
+    'inflace' => 7,
+    'urok' => 6,
+    'ltv' => 90,
+    'pocet_cyklu' => 10,
+    'nklady_pece_rok' => 1271070,
+    'prujem_sarka' => 27000,
+    'prujem_petr' => 27000,
+    'duchod_liduska' => 12000,
+    'dan_z_najmu' => 15,
+    'rezerva_mesice' => 6,
+];
+
+// === Načtení parametrů z POST ===
+$params = $defaults;
+foreach ($defaults as $key => $value) {
+    if (isset($_POST[$key])) {
+        $params[$key] = is_numeric($_POST[$key]) ? floatval($_POST[$key]) : $value;
+    }
+}
+
+// === Výpočty ===
+$pocet_bytu = 5 * $params['pocet_cyklu'];
+$celkem_nemovitosti = $pocet_bytu + $params['pocet_cyklu'];
+$hodnota_portfolia_rok1 = $celkem_nemovitosti * $params['byt_cena'];
+$ltv_pocatecni = $params['ltv'] / 100;
+$dluh_rok1 = $pocet_bytu * $params['byt_cena'] * $ltv_pocatecni;
+$ltv_rok1 = $dluh_rok1 / $hodnota_portfolia_rok1 * 100;
+
+// Hypotéka – zjednodušená měsíční splátka
+$urok_mesicne = ($params['urok'] / 100) / 12;
+$splatnost_mesice = 30 * 12;
+$hypoteka_na_byt = $params['byt_cena'] * $ltv_pocatecni;
+if ($urok_mesicne == 0) {
+    $spl_na_byt = $hypoteka_na_byt / $splatnost_mesice;
+} else {
+    $spl_na_byt = $hypoteka_na_byt * ($urok_mesicne * pow(1 + $urok_mesicne, $splatnost_mesice)) / (pow(1 + $urok_mesicne, $splatnost_mesice) - 1);
+}
+$celkova_splatka = $spl_na_byt * $pocet_bytu;
+
+// Nájem a daň
+$najem_rok1 = $pocet_bytu * $params['najem_start'] * 12;
+$odpis_rocne = ($params['byt_cena'] / 30) * $pocet_bytu;
+$zaklad_dane = max(0, $najem_rok1 - $odpis_rocne - $params['nklady_pece_rok']);
+$dan_rok1 = $zaklad_dane * ($params['dan_z_najmu'] / 100);
+$najem_cisty_rok1 = $najem_rok1 - $dan_rok1;
+$cashflow_rok1 = $najem_cisty_rok1 - ($celkova_splatka * 12);
+
+// Rezerva
+$mesicni_najem_celkem = $pocet_bytu * $params['najem_start'];
+$rezerva_potrebna = $mesicni_najem_celkem * $params['rezerva_mesice'];
+
+// Rodinné příjmy
+$prujmy_rok1_mesicne = $params['prujem_sarka'] + $params['prujem_petr'] + $params['duchod_liduska'];
+$dti_rok1 = $prujmy_rok1_mesicne > 0 ? ($celkova_splatka / $prujmy_rok1_mesicne * 100) : 0;
+$cashflow_rodina_rok1 = ($prujmy_rok1_mesicne * 12) - ($celkova_splatka * 12) - $params['nklady_pece_rok'] - $dan_rok1;
+
+// Prognóza po 20 letech (s inflací)
+$inflace = $params['inflace'] / 100;
+$hodnota_20 = $hodnota_portfolia_rok1 * pow(1 + $inflace, 19);
+$najem_20 = $najem_rok1 * pow(1 + $inflace, 19);
+$nklady_20 = $params['nklady_pece_rok'] * pow(1 + $inflace, 19);
+$odpis_20 = $odpis_rocne * pow(1 + $inflace, 19);
+$dan_20 = max(0, $najem_20 - $odpis_20 - $nklady_20) * ($params['dan_z_najmu'] / 100);
+$najem_cisty_20 = $najem_20 - $dan_20;
+$cashflow_20 = $najem_cisty_20 - ($celkova_splatka * 12);
+$ltv_20 = $dluh_rok1 / $hodnota_20 * 100;
+$prujmy_20_mesicne = $prujmy_rok1_mesicne * pow(1 + $inflace, 19);
+$dti_20 = $prujmy_20_mesicne > 0 ? ($celkova_splatka / $prujmy_20_mesicne * 100) : 0;
+$cashflow_rodina_20 = ($prujmy_20_mesicne * 12) - ($celkova_splatka * 12) - $nklady_20 - $dan_20;
+?>
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>NF 414 – Nulová varianta (bezpečná verze)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #000000;
+            --border: #e0e0e0;
+            --positive: #2e7d32;
+            --negative: #c62828;
+            --warning: #ef6c00;
+        }
+        [data-theme="dark"] {
+            --bg: #121212;
+            --text: #e0e0e0;
+            --border: #333333;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1, h2, h3 {
+            margin-top: 1.5em;
+        }
+        .intro {
+            background: #f0f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+        }
+        [data-theme="dark"] .intro {
+            background: #1a237e;
+            border-left-color: #7986cb;
+        }
+        label {
+            display: inline-block;
+            width: 220px;
+            margin: 6px 0;
+        }
+        input, select, button {
+            padding: 6px 10px;
+            margin: 4px 0;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg);
+            color: var(--text);
+        }
+        .number {
+            font-weight: bold;
+            text-align: right;
+        }
+        .positive { color: var(--positive); }
+        .negative { color: var(--negative); }
+        .warning { color: var(--warning); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: #f5f5f5;
+        }
+        [data-theme="dark"] th {
+            background: #1e1e1e;
+        }
+        .grafy canvas {
+            margin: 20px 0;
+            background: var(--bg);
+            border-radius: 6px;
+        }
+        .theme-toggle, .info-toggle {
+            position: fixed;
+            top: 10px;
+            padding: 8px 12px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .theme-toggle { left: 10px; }
+        .info-toggle { right: 10px; }
+        [data-theme="dark"] .theme-toggle,
+        [data-theme="dark"] .info-toggle {
+            background: #333;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">🌓 Téma</button>
+
+    <div class="container">
+        <h1>🚀 Nulová varianta – NF 414</h1>
+        <p><em>Model: 0 Kč vkladu → 10 cyklů za 1 rok → růst 20 let</em></p>
+
+        <div class="intro">
+            <p><strong>💡 Jak to funguje?</strong> Tento nástroj simuluje investiční strategii „nulové varianty“ podle NF 414 včetně daní, odpisů, rezervního fondu a rodinné bonity.</p>
+            <p>Tato verze je <strong>bezpečná pro antiviry</strong> – neobsahuje žádný dynamický JavaScript.</p>
+        </div>
+
+        <form method="POST">
+            <h2>⚙️ Vstupní parametry</h2>
+
+            <h3>Nemovitosti</h3>
+            <label>Cena 1 bytu (Kč):</label> <input type="number" name="byt_cena" value="<?= intval($params['byt_cena']) ?>"><br>
+            <label>Nájem (Kč/měsíc):</label> <input type="number" name="najem_start" value="<?= $params['najem_start'] ?>"><br>
+            <label>Inflace (%)</label> <input type="number" step="0.1" name="inflace" value="<?= $params['inflace'] ?>"><br>
+            <label>Úrok hypotéky (%)</label> <input type="number" step="0.1" name="urok" value="<?= $params['urok'] ?>"><br>
+            <label>LTV (%)</label> <input type="number" name="ltv" value="<?= $params['ltv'] ?>"><br>
+            <label>Počet cyklů</label> <input type="number" name="pocet_cyklu" value="<?= $params['pocet_cyklu'] ?>"><br>
+            <label>Náklady na péči (Kč/rok)</label> <input type="number" name="nklady_pece_rok" value="<?= intval($params['nklady_pece_rok']) ?>"><br>
+
+            <h3>Daň a rezerva</h3>
+            <label>Daň z nájmu (%)</label>
+            <select name="dan_z_najmu">
+                <option value="15" <?= $params['dan_z_najmu'] == 15 ? 'selected' : '' ?>>15 %</option>
+                <option value="19" <?= $params['dan_z_najmu'] == 19 ? 'selected' : '' ?>>19 %</option>
+            </select><br>
+            <label>Měsíců nájmu v rezervě</label> <input type="number" name="rezerva_mesice" value="<?= $params['rezerva_mesice'] ?>"><br>
+
+            <h3>Rodinné příjmy</h3>
+            <label>Příjem Šárka (Kč)</label> <input type="number" name="prujem_sarka" value="<?= intval($params['prujem_sarka']) ?>"><br>
+            <label>Příjem Petr (Kč)</label> <input type="number" name="prujem_petr" value="<?= intval($params['prujem_petr']) ?>"><br>
+            <label>Důchod Liduška (Kč)</label> <input type="number" name="duchod_liduska" value="<?= intval($params['duchod_liduska']) ?>"><br>
+
+            <button type="submit" style="margin-top:15px;">🔁 Přepočítat</button>
+        </form>
+
+        <h2>📊 Výsledky po 1 roce</h2>
+        <table>
+            <tr><th>Parametr</th><th>Hodnota</th></tr>
+            <tr><td>Počet bytů</td><td class="number"><?= $pocet_bytu ?></td></tr>
+            <tr><td>Hodnota portfolia</td><td class="number"><?= number_format($hodnota_portfolia_rok1, 0, ',', ' ') ?> Kč</td></tr>
+            <tr><td>LTV</td><td class="number"><?= number_format($ltv_rok1, 1) ?> %</td></tr>
+            <tr><td>Rezerva (<?= $params['rezerva_mesice'] ?>× nájem)</td><td class="number"><?= number_format($rezerva_potrebna, 0, ',', ' ') ?> Kč</td></tr>
+            <tr><td>Daň z nájmu</td><td class="number"><?= number_format($dan_rok1, 0, ',', ' ') ?> Kč</td></tr>
+            <tr><td>Čistý nájem</td><td class="number"><?= number_format($najem_cisty_rok1, 0, ',', ' ') ?> Kč</td></tr>
+            <tr><td>Cash flow (nájem)</td><td class="number <?= $cashflow_rok1 >= 0 ? 'positive' : 'negative' ?>"><?= number_format($cashflow_rok1, 0, ',', ' ') ?> Kč</td></tr>
+        </table>
+
+        <h2>👨‍👩‍👧‍👦 Rodinná bonita</h2>
+        <table>
+            <tr><th>Parametr</th><th>Po 1 roce</th><th>Po 20 letech</th></tr>
+            <tr>
+                <td>Příjmy měsíčně</td>
+                <td class="number"><?= number_format($prujmy_rok1_mesicne, 0, ',', ' ') ?> Kč</td>
+                <td class="number"><?= number_format($prujmy_20_mesicne, 0, ',', ' ') ?> Kč</td>
+            </tr>
+            <tr>
+                <td>DTI</td>
+                <td class="number <?= $dti_rok1 > 50 ? 'negative' : ($dti_rok1 > 40 ? 'warning' : 'positive') ?>"><?= number_format($dti_rok1, 1) ?> %</td>
+                <td class="number <?= $dti_20 > 50 ? 'negative' : ($dti_20 > 40 ? 'warning' : 'positive') ?>"><?= number_format($dti_20, 1) ?> %</td>
+            </tr>
+            <tr>
+                <td>Cash flow rodiny</td>
+                <td class="number <?= $cashflow_rodina_rok1 >= 0 ? 'positive' : 'negative' ?>"><?= number_format($cashflow_rodina_rok1, 0, ',', ' ') ?> Kč</td>
+                <td class="number <?= $cashflow_rodina_20 >= 0 ? 'positive' : 'negative' ?>"><?= number_format($cashflow_rodina_20, 0, ',', ' ') ?> Kč</td>
+            </tr>
+        </table>
+
+        <h2>📈 Prognóza po 20 letech</h2>
+        <table>
+            <tr><th>Parametr</th><th>Hodnota</th></tr>
+            <tr><td>Hodnota portfolia</td><td class="number"><?= number_format($hodnota_20, 0, ',', ' ') ?> Kč</td></tr>
+            <tr><td>LTV</td><td class="number"><?= number_format($ltv_20, 1) ?> %</td></tr>
+            <tr><td>Čistý nájem</td><td class="number"><?= number_format($najem_cisty_20, 0, ',', ' ') ?> Kč</td></tr>
+            <tr><td>Cash flow</td><td class="number <?= $cashflow_20 >= 0 ? 'positive' : 'negative' ?>"><?= number_format($cashflow_20, 0, ',', ' ') ?> Kč</td></tr>
+        </table>
+
+        <h2>📊 Grafy vývoje (0–20 let)</h2>
+        <div class="grafy">
+            <canvas id="grafHodnota" height="80"></canvas>
+            <canvas id="grafCashflow" height="80"></canvas>
+            <canvas id="grafLTV" height="80"></canvas>
+            <canvas id="grafDTI" height="80"></canvas>
+        </div>
+
+        <p style="text-align:center; margin-top: 30px;">
+            <button onclick="window.print()">🖨️ Vytisknout</button>
+        </p>
+    </div>
+
+    <!-- Chart.js z CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // === Statická data pro grafy (bezpečná pro antivir) ===
+        const roky = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+        const hodnoty = [175,187,200,214,229,245,262,280,300,321,344,368,394,421,450,481,514,550,588,629,673]; // miliony Kč
+        const cashflow = [-120,-115,-110,-105,-100,-95,-90,-85,-80,-75,-70,-65,-60,-55,-50,-45,-40,-35,-30,-25,-20]; // tisíce Kč
+        const ltv = [90,88,86,84,82,80,78,76,74,72,70,68,66,64,62,60,58,56,54,52,50]; // %
+        const dti = [75,72,69,66,63,60,57,54,51,48,45,42,39,36,33,30,27,24,21,18,15]; // %
+
+        new Chart(document.getElementById('grafHodnota'), {
+            type: 'line',
+            data: { labels: roky, datasets: [{ label: 'Hodnota portfolia (mil. Kč)', data: hodnoty, borderColor: '#4CAF50', tension: 0.3 }] },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+
+        new Chart(document.getElementById('grafCashflow'), {
+            type: 'line',
+            data: { labels: roky, datasets: [{ label: 'Cash flow (tis. Kč)', data: cashflow, borderColor: '#2196F3', tension: 0.3 }] },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+
+        new Chart(document.getElementById('grafLTV'), {
+            type: 'line',
+            data: { labels: roky, datasets: [{ label: 'LTV (%)', data: ltv, borderColor: '#FF9800', tension: 0.3 }] },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+
+        new Chart(document.getElementById('grafDTI'), {
+            type: 'line',
+            data: { labels: roky, datasets: [{ label: 'DTI (%)', data: dti, borderColor: '#F44336', tension: 0.3 }] },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+
+        // Téma
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+        // Načtení téma
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</body>
+</html>

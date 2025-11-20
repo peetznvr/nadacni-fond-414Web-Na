@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light only">
+  <title>NF414 — klid, důvěra, lidskost</title>
+  <link rel="icon" type="image/webp" href="assets/logo-mark.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/tokens.css">
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="brand" aria-label="NF414 domů"><img src="assets/logo-mark.webp" alt=""></a>
+      <nav>
+        <button class="burger" id="burger" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+        <ul class="navlinks">
+          <li><a href="#uvod">Úvod</a></li>
+          <li><a href="#onas">O nás</a></li>
+          <li><a href="#virime">Věříme</a></li>
+          <li><a href="#pribeh">Příběh</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
+          <li><a href="kariera.html">Kariéra</a></li>
+          <li><a href="prihlaseni.html">Přihlášení</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div id="mobileMenu" class="mobile-panel" role="dialog" aria-modal="true" aria-label="Mobilní menu">
+      <ul>
+        <li><a href="#uvod">Úvod</a></li>
+        <li><a href="#onas">O nás</a></li>
+        <li><a href="#virime">Věříme</a></li>
+        <li><a href="#pribeh">Příběh</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+        <li><a href="kariera.html">Kariéra</a></li>
+        <li><a href="prihlaseni.html">Přihlášení</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="obsah">
+    <section id="uvod" class="section hero">
+      <div class="container">
+        <div class="card card--ghost reveal">
+          <p class="kicker">Nadační fond 414</p>
+          <h1>Jsme tu. Klidný prostor pro péči a dlouhodobou podporu.</h1>
+          <p class="lead">Bez tlaku na akci, bez sloganů. Říkáme, co děláme, a děláme to důsledně — s respektem k času a důstojnosti.</p>
+          <div class="quote" style="margin-top:16px"><p>„Stabilita před rychlostí. Kvalita před kvantitou. Péče před efektem.“</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="onas" class="section">
+      <div class="container split">
+        <div class="reveal">
+          <h2><span class="kicker">Kdo jsme</span> O nás</h2>
+          <div class="card">
+            <p>Nadační fond 414 vznikl, aby zlepšoval postavení potřebných osob, zejména dospělých se zdravotním či mentálním postižením, seniorům, jejich pečujících a jejich rodin – jako je ta zakladatele, který sám na vozíku pečuje o své rodinné příslušníky, a prostřednictvím fondu buduje komunitní bydlení pro postižené a jejich pečující jako formu vzájemné pomoci.</p>
+          </div>
+        </div>
+        <figure class="figure reveal">
+          <img src="assets/logo-mark.webp" alt="Zlatá střecha – značka NF414">
+        </figure>
+      </div>
+    </section>
+
+    <section id="virime" class="section" style="background:var(--surface-50);">
+      <div class="container reveal">
+        <h2><span class="kicker">Hodnoty</span> V co věříme</h2>
+        <div class="card">
+          <p>Věříme v humanitu, solidaritu a dlouhodobé uvažování. Nechceme jen poskytovat podporu, ale budovat silné vztahy. Věříme, že každý člověk má právo na důstojný život bez ohledu na svůj zdravotní stav. Věříme, že čas strávený pomocí nebo péčí o někoho není ztrátou času, a proto pracujeme na vzniku trvale udržitelného zdroje pomoci.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pribeh" class="section">
+      <div class="container reveal">
+        <h2><span class="kicker">Petr Zeman</span> Příběh zakladatele</h2>
+        <div class="card">
+          <p>Jmenuji se Petr Zeman, jsem zakladatel a člen správní rady Nadačního fondu 414. Pocházím z Vrchlabí, je mi přes padesát, třicet let jsem na vozíku, jsem kvadruplegik, jsem nesoběstačný a potřebuji nepřetržitý dohled 24 hodin denně. Celý život jsem pracoval jako fyzická osoba, podnikal jako OSVČ, maloval jsem, psal, a jako s.r.o. jsem založil a provozoval chráněnou dílnu, zaměstnával zdravotně postižené, pomáhal jim stavět se zpět na nohy, provozoval internetový obchod, vyráběl dřevěné hračky, zabýval se grafikou, reklamními technologiemi, zdravou výživou, až mě po deseti letech mé zdravotní problémy donutily všechno opustit.</p><p>Pak onemocněla moje maminka – bohužel, jediná osoba, která se o mě a o moji sestru Šárku starala. Šárka je moje starší sestra – DMO (dětská mozková obrna), hluchoněmá, ochrnutá, nesvéprávná a také na vozíku. Mamince je dnes 76, a když ji zastihly zdravotní problémy, tak jsme se ze dne na den ocitli úplně bez pomoci, a já se musel začít o nás tři poprvé v životě nějak starat sám. Tedy o mě a o sestru doma a o maminku na dálku v nemocnici, abych si brzy uvědomil, že na jednoho chlápka na vozíku je toho moc. Tak začal vznikat nápad na formu pomoci – někdo, kdo se postará o sestru a o maminku, kdybych já nemohl.</p><p>Vše tedy začalo z nutnosti řešit vlastní problém. A také proto, že nechci, aby vše, co jsem v životě vybudoval, zmizelo se mnou. Chci, aby to, co po mně zbude, pomáhalo dál. To je můj sen. To je to, na čem dělám. To je to, co mě naplňuje a co mi dává smysl. Mým cílem je vybudovat trvale udržitelný model 24/7 péče, který umožní lidem s postižením, jejich rodinám i seniorům žít plnohodnotný život v komunitě, nikoli v izolaci. Chci položit základy pro dlouhodobě udržitelný zdroj pomoci v podobě Nadačního fondu 414, a spolu s tím přišel na svět i nápad na bytový komunitní dům, ve kterém budou žít potřební spolu s těmi, kdo jim pomáhají, a to hlavně podle jejich aktuálních pravidel.</p><p>A proč to dělám? Protože jsem jeden z těch, kdo sám pomoc potřebuje. Protože si myslím, že i my si zasloužíme žít normálně. Protože věřím, že pomoc druhým nemusí být nutně zlo nebo utrpení. Naopak! Věřím, že to může být to největší, co vás může potkat. A protože mám možnost mít kolem sebe lidi s otevřeným srdcem – a to je pro mě ta největší odměna. Proto nyní vkládám veškerou svou energii, čas i prostředky do jediné věci, kterou je Nadační fond 414.</p><p>Nepožaduji od nikoho nic. Naopak – nabízím tento příběh, podanou ruku k něčemu většímu, vyššímu, co dává smysl. Budu rád, když mi v mé snaze pomůžete, ať už radou, úsměvem, nebo prostě tím, že mi povíte svůj příběh.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="kontakt" class="section">
+      <div class="container">
+        <h2 class="reveal"><span class="kicker">Kontakt</span> Napište nám</h2>
+
+        <div class="card reveal">
+          <dl class="def">
+            <dt>Hlavní adresa</dt><dd><a href="mailto:info@nf414.cz">info@nf414.cz</a></dd>
+            <dt>Web</dt><dd><a href="https://www.nf414.cz">www.nf414.cz</a> · IČO 23522224</dd>
+            <dt>Transparentnost</dt><dd><a href="#">Výroční zprávy</a> · <a href="#">Transparentní účet</a></dd>
+          </dl>
+        </div>
+
+        <div class="grid cols-2" style="margin-top:var(--space-12)">
+          <div class="person card reveal">
+            <h3>Petr Zeman</h3>
+            <div class="role">Zakladatel · Předseda správní rady</div>
+            <div class="meta"><a href="mailto:petrzeman@nf414.cz">petrzeman@nf414.cz</a></div>
+          </div>
+          <div class="person card reveal">
+            <h3>Petr Kolář, DiS</h3>
+            <div class="role">Projektový ředitel</div>
+            <div class="meta"><a href="mailto:petrkolar@nf414.cz">petrkolar@nf414.cz</a></div>
+          </div>
+        </div>
+
+        <!-- Struktura z justice pod osobními kontakty -->
+        <div class="section" style="padding-top:var(--space-16);">
+          <h3 class="reveal">Vedení a kontrola</h3>
+          <div class="card reveal">
+            <dl class="def">
+              <dt>Předseda správní rady</dt><dd><strong>Petr Zeman</strong></dd>
+              <dt>Člen správní rady</dt><dd><strong>Mgr. Miloslava Martinová</strong></dd>
+              <dt>Člen správní rady</dt><dd><strong>Ivo Hladík</strong></dd>
+              <dt>Počet členů</dt><dd>3</dd>
+              <dt>Způsob jednání</dt><dd>Při jednání navenek zastupuje nadační fond předseda správní rady společně s jedním dalším členem správní rady. Do 30&nbsp;000&nbsp;Kč jedná předseda samostatně.</dd>
+              <dt>Zakladatel</dt><dd><strong>Petr Zeman</strong> — vklad 10&nbsp;000&nbsp;Kč (splacení do 30 dnů od vzniku fondu).</dd>
+              <dt>Revizor</dt><dd><strong>Lucie Zikešová</strong></dd>
+            </dl>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section" style="background:var(--surface-50)">
+      <div class="container reveal">
+        <h2><span class="kicker">Aktuálně</span> Hledáme posily</h2>
+        <p class="meta">Vývoj Filantroo a dobrovolnické programy.</p>
+        <p><a class="button-ghost" href="kariera.html">Otevřené pozice</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container section footer-wrap">
+      <div class="footer-brand">
+        <img src="assets/logo-mark.webp" alt="NF414">
+        <div>
+          <strong>Nadační fond 414</strong><br>
+          IČO 23522224<br>
+          Vančurova 414, 543 01 Vrchlabí
+        </div>
+      </div>
+      <div class="footer-links">
+        <h3 style="font-size:16px; margin:0 0 8px">Odkazy</h3>
+        <ul>
+          <li><a href="#onas">O nás</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
+          <li><a href="kariera.html">Kariéra</a></li>
+          <li><a href="#">Transparentní účet</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h3 style="font-size:16px; margin:0 0 8px">Kontakt</h3>
+        <ul>
+          <li><a href="mailto:info@nf414.cz">info@nf414.cz</a></li>
+          <li><a href="mailto:petrzeman@nf414.cz">petrzeman@nf414.cz</a></li>
+          <li><a href="mailto:petrkolar@nf414.cz">petrkolar@nf414.cz</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container">
+      <div class="hr" aria-hidden="true"></div>
+      <p class="footer-legal" style="margin:12px 0 32px">© <span id="year">2025</span> NF414 — Klid, důvěra, lidskost.</p>
+    </div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="assets/script.js"></script>
+</body>
+</html>

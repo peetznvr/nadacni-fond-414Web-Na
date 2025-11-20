@@ -1,0 +1,8 @@
+/www/
+├── config/
+│   └── config.php          ← tvůj existující soubor (musí obsahovat $pdo)
+├── moduly/
+│   └── level_00/
+│       └── ctyri_barvy/
+│           ├── index.php    ← HRA
+│           └── save_score.php

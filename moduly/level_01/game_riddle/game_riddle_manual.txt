@@ -1,0 +1,7 @@
+PRAVIDLA HRY: Hádanka týdne
+
+1. Každý týden je zde nová logická hádanka.
+2. Zadejte svou odpověď do formuláře a odešlete ji.
+3. Pokud je vaše odpověď správná, získáte body do svého uživatelského profilu.
+4. Řešení se zveřejní vždy v pondělí následujícího týdne.
+5. Hru můžete hrát opakovaně, ale body se udělují pouze za první správnou odpověď v rámci jednoho týdne.

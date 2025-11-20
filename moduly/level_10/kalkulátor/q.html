@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulačka Shortování Inflace | Nemovitosti s Pákou</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-medium: #1a1a1a;
+            --text-neon: #00ff9d;
+            --border-neon: #00f3ff;
+            --accent: #ff00f7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-neon);
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-bottom: 2px solid var(--border-neon);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px var(--border-neon);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        
+        .input-section {
+            background-color: var(--bg-medium);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 2px solid var(--border-neon);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+        
+        input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            background-color: #0a0a0a;
+            border: 1px solid var(--border-neon);
+            color: var(--text-neon);
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 243, 255, 0.3);
+            border-color: var(--border-neon);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+        }
+        
+        .tables-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .table-container {
+            border: 2px solid var(--border-neon);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+            background-color: #0a0a0a;
+        }
+        
+        .table-title {
+            background-color: #080808;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            border-bottom: 2px solid var(--border-neon);
+            text-align: center;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        
+        th {
+            background-color: #050505;
+            color: var(--border-neon);
+            padding: 14px 12px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+        
+        td {
+            padding: 12px 12px;
+            border-bottom: 1px solid #222;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        tr:hover td {
+            background-color: rgba(0, 255, 157, 0.05);
+        }
+        
+        tr.total-row td {
+            font-weight: bold;
+            background-color: rgba(0, 243, 255, 0.1);
+            border-top: 2px solid var(--border-neon);
+        }
+        
+        .summary-section {
+            background-color: var(--bg-medium);
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 30px;
+            border: 2px solid var(--border-neon);
+            text-align: center;
+            box-shadow: 0 0 25px rgba(0, 255, 157, 0.1);
+        }
+        
+        .summary-value {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #ff00f7;
+            margin: 20px 0;
+            text-shadow: 0 0 15px rgba(255, 0, 247, 0.5);
+            letter-spacing: -1px;
+        }
+        
+        .summary-label {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+        
+        .highlight {
+            color: #ff00f7;
+            text-shadow: 0 0 10px rgba(255, 0, 247, 0.7);
+        }
+        
+        .note {
+            margin-top: 40px;
+            padding: 20px;
+            background-color: rgba(0, 243, 255, 0.05);
+            border-left: 4px solid var(--border-neon);
+            font-style: italic;
+            opacity: 0.85;
+        }
+        
+        @media (max-width: 768px) {
+            .input-grid, .tables-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-value {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🔥 KALKULAČKA SHORTOVÁNÍ INFLACE</h1>
+        <div class="subtitle">Strategie s nemovitostmi a úvěrovou pákou (LTV 80%) | 20letý horizont</div>
+    </header>
+
+    <section class="input-section">
+        <h2>PropertyParams a Parametry</h2>
+        <div class="input-grid">
+            <div class="input-group">
+                <label for="propertyValue">Počáteční hodnota nemovitosti (Kč)</label>
+                <input type="number" id="propertyValue" value="10000000" min="1000000" max="100000000" step="100000">
+            </div>
+            
+            <div class="input-group">
+                <label for="ltvRatio">Úvěrové pákové poměr (LTV)</label>
+                <input type="number" id="ltvRatio" value="0.8" min="0.5" max="0.9" step="0.05">
+            </div>
+            
+            <div class="input-group">
+                <label for="interestRate">Fixní úrok p.a. (%)</label>
+                <input type="number" id="interestRate" value="4.5" min="2.0" max="10.0" step="0.1">
+            </div>
+            
+            <div class="input-group">
+                <label for="inflation">Očekávaná roční inflace (%)</label>
+                <input type="number" id="inflation" value="6.0" min="3.0" max="15.0" step="0.5">
+            </div>
+            
+            <div class="input-group">
+                <label for="rentYield">Počáteční nájemní výnos (%)</label>
+                <input type="number" id="rentYield" value="5.0" min="3.0" max="8.0" step="0.5">
+            </div>
+            
+            <div class="input-group">
+                <label for="rentGrowth">Roční růst nájmu nad CPI (%)</label>
+                <input type="number" id="rentGrowth" value="1.0" min="0.0" max="5.0" step="0.5">
+            </div>
+            
+            <div class="input-group">
+                <label for="rentedRatio">Podíl pronajatých bytů (0-1)</label>
+                <input type="number" id="rentedRatio" value="1.0" min="0.0" max="1.0" step="0.1">
+            </div>
+            
+            <div class="input-group">
+                <label>Možnosti nájmu</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="includeInflation" checked>
+                    <label for="includeInflation">Započítat inflaci do růstu nájmu</label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="tables-container">
+        <div class="table-container">
+            <div class="table-title">Vývoj hodnoty a dluhu</div>
+            <table id="valueTable">
+                <thead>
+                    <tr>
+                        <th>Rok</th>
+                        <th>Hodnota nemovitosti (Kč)</th>
+                        <th>Reálná hodnota dluhu (Kč)</th>
+                        <th>Equity (Kč)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be inserted by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-title">Cashflow analýza</div>
+            <table id="cashflowTable">
+                <thead>
+                    <tr>
+                        <th>Rok</th>
+                        <th>Nájem (Kč)</th>
+                        <th>Splátky úvěru (Kč)</th>
+                        <th>Čistý cashflow (Kč)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be inserted by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-title">Kumulativní výnosy</div>
+            <table id="returnTable">
+                <thead>
+                    <tr>
+                        <th>Rok</th>
+                        <th>Nominální ROI (%)</th>
+                        <th>Reálný ROI (%)</th>
+                        <th>Roční reálný výnos (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be inserted by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <section class="summary-section">
+        <div class="summary-label">Reálná návratnost vlastního kapitálu za 20 let</div>
+        <div class="summary-value" id="realRoi">462%</div>
+        <div class="summary-label">Průměrný roční reálný výnos: <span class="highlight" id="annualReturn">9.1% p.a.</span></div>
+    </section>
+
+    <div class="note">
+        ✨ Strategie: Při trvalé inflaci se reálná hodnota dluhu snižuje, zatímco nemovitost uchovává hodnotu. 
+        S pákou LTV 80% je to "short pozice na měnu". Výpočty předpokládají fixní úrokovou sazbu a průměrnou inflaci.
+    </div>
+
+    <script>
+        // Formátování čísel s mezerami
+        function formatNumber(num) {
+            return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        }
+        
+        // Přepočet všech tabulek
+        function recalculate() {
+            // Získání hodnot z inputů
+            const propertyValue = parseFloat(document.getElementById('propertyValue').value);
+            const ltvRatio = parseFloat(document.getElementById('ltvRatio').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const inflation = parseFloat(document.getElementById('inflation').value);
+            const rentYield = parseFloat(document.getElementById('rentYield').value);
+            const rentGrowth = parseFloat(document.getElementById('rentGrowth').value);
+            const rentedRatio = parseFloat(document.getElementById('rentedRatio').value);
+            const includeInflation = document.getElementById('includeInflation').checked;
+            
+            // Výpočet základních parametrů
+            const loanAmount = propertyValue * ltvRatio;
+            const equity = propertyValue * (1 - ltvRatio);
+            const horizon = 20;
+            
+            // Výpočet měsíční splátky (anuitní formule)
+            const monthlyRate = interestRate / 100 / 12;
+            const months = horizon * 12;
+            const monthlyPayment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+            const annualPayment = monthlyPayment * 12;
+            
+            // Příprava dat pro tabulky
+            const valueData = [];
+            const cashflowData = [];
+            const returnData = [];
+            
+            // Inicializační hodnoty
+            let prevRealRoi = 0;
+            
+            // Hlavní výpočet pro každý rok
+            for (let year = 0; year <= horizon; year++) {
+                // Vývoj hodnoty nemovitosti a dluhu
+                const propertyValueYear = propertyValue * Math.pow(1 + inflation/100, year);
+                const realLoanValue = loanAmount / Math.pow(1 + inflation/100, year);
+                const equityYear = propertyValueYear - loanAmount;
+                const realEquity = equityYear / Math.pow(1 + inflation/100, year);
+                
+                // Výpočet nájmu
+                let rentGrowthRate = rentGrowth;
+                if (includeInflation) {
+                    rentGrowthRate += inflation;
+                }
+                
+                const initialRent = propertyValue * (rentYield / 100) * rentedRatio;
+                const rentYear = initialRent * Math.pow(1 + rentGrowthRate/100, year);
+                const netCashflow = rentYear - annualPayment;
+                
+                // Výpočet ROI
+                const nominalRoi = ((equityYear - equity) / equity) * 100;
+                const realRoi = ((realEquity - equity) / equity) * 100;
+                const annualReturn = year > 0 ? (Math.pow((realRoi/100 + 1), 1/year) - 1) * 100 : 0;
+                
+                // Uložení dat pro tabulky
+                valueData.push({
+                    year: year,
+                    propertyValue: propertyValueYear,
+                    realLoanValue: realLoanValue,
+                    equity: equityYear
+                });
+                
+                cashflowData.push({
+                    year: year,
+                    rent: rentYear,
+                    payment: annualPayment,
+                    netCashflow: netCashflow
+                });
+                
+                returnData.push({
+                    year: year,
+                    nominalRoi: nominalRoi,
+                    realRoi: realRoi,
+                    annualReturn: annualReturn
+                });
+            }
+            
+            // Aktualizace tabulek
+            updateTable('valueTable', valueData, ['year', 'propertyValue', 'realLoanValue', 'equity']);
+            updateTable('cashflowTable', cashflowData, ['year', 'rent', 'payment', 'netCashflow']);
+            updateTable('returnTable', returnData, ['year', 'nominalRoi', 'realRoi', 'annualReturn']);
+            
+            // Aktualizace shrnutí
+            const finalRealRoi = returnData[horizon].realRoi;
+            const finalAnnualReturn = returnData[horizon].annualReturn;
+            
+            document.getElementById('realRoi').textContent = finalRealRoi.toFixed(0) + '%';
+            document.getElementById('annualReturn').textContent = finalAnnualReturn.toFixed(1) + '% p.a.';
+            
+            // Zvýraznění hodnoty v závislosti na výsledku
+            const roiElement = document.getElementById('realRoi');
+            if (finalRealRoi > 300) {
+                roiElement.style.color = '#00ff9d';
+                roiElement.style.textShadow = '0 0 15px rgba(0, 255, 157, 0.7)';
+            } else if (finalRealRoi > 100) {
+                roiElement.style.color = '#ffff00';
+                roiElement.style.textShadow = '0 0 10px rgba(255, 255, 0, 0.5)';
+            } else {
+                roiElement.style.color = '#ff00f7';
+                roiElement.style.textShadow = '0 0 15px rgba(255, 0, 247, 0.5)';
+            }
+        }
+        
+        // Aktualizace tabulky
+        function updateTable(tableId, data, columns) {
+            const table = document.getElementById(tableId).getElementsByTagName('tbody')[0];
+            table.innerHTML = '';
+            
+            data.forEach(item => {
+                const row = table.insertRow();
+                
+                columns.forEach(col => {
+                    const cell = row.insertCell();
+                    let value = item[col];
+                    
+                    // Formátování hodnot
+                    if (col === 'year') {
+                        cell.textContent = value;
+                    } else if (col.includes('Roi') || col.includes('Return')) {
+                        cell.textContent = value.toFixed(1) + '%';
+                        if (value > 0) cell.style.color = '#00ff9d';
+                        if (value < 0) cell.style.color = '#ff4d4d';
+                    } else {
+                        cell.textContent = formatNumber(value) + ' Kč';
+                        if (col === 'netCashflow') {
+                            if (value > 0) cell.style.color = '#00ff9d';
+                            if (value < 0) cell.style.color = '#ff4d4d';
+                        }
+                    }
+                });
+                
+                // Zvýraznění posledního řádku
+                if (item.year === data[data.length - 1].year) {
+                    row.classList.add('total-row');
+                }
+            });
+        }
+        
+        // Přidání event listenerů na všechny inputy
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('input', recalculate);
+            });
+            
+            // První výpočet při načtení stránky
+            recalculate();
+        });
+    </script>
+</body>
+</html>

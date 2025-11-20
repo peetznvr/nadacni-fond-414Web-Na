@@ -1,0 +1,215 @@
+/* admin-news-dark.css – Tmavý styl pro správu novinek */
+:root {
+  --bg: #121212;
+  --card-bg: #1e1e1e;
+  --text: #e0e0e0;
+  --text-muted: #a0a0a0;
+  --border: #333;
+  --input-bg: #2a2a2a;
+  --input-border: #444;
+  --primary: #bb86fc; /* Purple accent (Material You) */
+  --success: #4caf50;
+  --error: #f44336;
+  --hover-bg: #2a2a2a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  padding: 20px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+h1, h2 {
+  color: var(--primary);
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 16px;
+  transition: border-color 0.2s;
+}
+
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+button {
+  padding: 10px 20px;
+  background: var(--primary);
+  color: #000;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #a370db;
+}
+
+.cancel-link {
+  display: inline-block;
+  margin-left: 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.cancel-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.alert {
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.alert.success {
+  background: rgba(76, 175, 80, 0.15);
+  border: 1px solid var(--success);
+  color: #c8e6c9;
+}
+
+.alert.error {
+  background: rgba(244, 67, 54, 0.15);
+  border: 1px solid var(--error);
+  color: #ffcdd2;
+}
+
+.news-item {
+  background: var(--card-bg);
+  padding: 18px;
+  margin: 16px 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.news-item h3 {
+  margin-top: 0;
+  color: var(--text);
+}
+
+.news-content {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 1rem;
+}
+
+/* Styly pro zvýrazněný kód (Highlight.js) */
+.news-content pre {
+  background: #252526 !important;
+  border-radius: 6px;
+  padding: 16px;
+  overflow-x: auto;
+  margin: 12px 0;
+  border: 1px solid #3a3a3a;
+  font-family: "Fira Code", "Consolas", "Courier New", monospace;
+}
+
+.news-content code {
+  font-family: "Fira Code", "Consolas", "Courier New", monospace;
+  font-size: 0.95em;
+}
+
+.news-meta {
+  font-size: 0.85em;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+
+.actions {
+  margin-top: 12px;
+}
+
+.actions a {
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  margin-right: 8px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.actions a.edit {
+  color: #4fc3f7;
+}
+
+.actions a.edit:hover {
+  background: rgba(79, 195, 247, 0.1);
+}
+
+.actions a.delete {
+  color: var(--error);
+}
+
+.actions a.delete:hover {
+  background: rgba(244, 67, 54, 0.15);
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 20px;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 30px 0;
+}
+
+/* Nápověda */
+.hint {
+  background: rgba(187, 134, 252, 0.1);
+  border-left: 3px solid var(--primary);
+  padding: 12px;
+  margin: 16px 0;
+  font-size: 0.9em;
+  color: #d0bcff;
+}
+
+.no-news {
+  color: var(--text-muted);
+}

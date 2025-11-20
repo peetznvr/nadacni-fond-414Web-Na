@@ -1,0 +1,83 @@
+[
+    {
+        "id": 1,
+        "byt_id": 1,
+        "typ": "vyuctovani_spolecnych_nakladu",
+        "rok": 2024,
+        "castka_celkem": 25427,
+        "spotreba_tepla_kwh": 1761,
+        "voda_m3": 70
+    },
+    {
+        "id": 2,
+        "byt_id": 2,
+        "typ": "vyuctovani_spolecnych_nakladu",
+        "rok": 2024,
+        "castka_celkem": 24805,
+        "spotreba_tepla_kwh": 1716,
+        "voda_m3": 49
+    },
+    {
+        "id": 3,
+        "byt_id": 3,
+        "typ": "vyuctovani_spolecnych_nakladu",
+        "rok": 2024,
+        "castka_celkem": 22472,
+        "spotreba_tepla_kwh": 1548,
+        "voda_m3": 38
+    },
+    {
+        "id": 4,
+        "byt_id": 4,
+        "typ": "vyuctovani_spolecnych_nakladu",
+        "rok": 2024,
+        "castka_celkem": 15479,
+        "spotreba_tepla_kwh": 1174,
+        "voda_m3": 67
+    },
+    {
+        "id": 5,
+        "byt_id": 5,
+        "typ": "vyuctovani_spolecnych_nakladu",
+        "rok": 2024,
+        "castka_celkem": 26789,
+        "spotreba_tepla_kwh": 1586,
+        "voda_m3": 48
+    },
+    {
+        "id": 6,
+        "byt_id": 6,
+        "typ": "vyuctovani_spolecnych_nakladu",
+        "rok": 2024,
+        "castka_celkem": 15197,
+        "spotreba_tepla_kwh": 1506,
+        "voda_m3": 73
+    },
+    {
+        "id": 7,
+        "byt_id": 7,
+        "typ": "vyuctovani_spolecnych_nakladu",
+        "rok": 2024,
+        "castka_celkem": 26249,
+        "spotreba_tepla_kwh": 820,
+        "voda_m3": 74
+    },
+    {
+        "id": 8,
+        "byt_id": 8,
+        "typ": "vyuctovani_spolecnych_nakladu",
+        "rok": 2024,
+        "castka_celkem": 15624,
+        "spotreba_tepla_kwh": 1082,
+        "voda_m3": 43
+    },
+    {
+        "id": 9,
+        "byt_id": 9,
+        "typ": "vyuctovani_spolecnych_nakladu",
+        "rok": 2024,
+        "castka_celkem": 24801,
+        "spotreba_tepla_kwh": 803,
+        "voda_m3": 51
+    }
+]
